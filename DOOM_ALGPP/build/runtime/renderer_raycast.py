@@ -13,7 +13,7 @@ dos arquivos .algpp). O Python so executa o algoritmo.
 
 import math
 
-from runtime import terminal
+from runtime import gameplay, terminal
 from runtime.colors import paint
 
 
@@ -43,63 +43,83 @@ def _eh_parede(fase, cx, cy):
 
 def _lancar_raio(fase, ox, oy, angulo_rad, distancia_max):
     """Avanca o raio em passos pequenos ate bater em parede ou
-    estourar a distancia maxima. Retorna (distancia, bateu_parede)."""
+    estourar a distancia maxima. Retorna distancia, flag de parede,
+    ponto aproximado do impacto e face atingida."""
     dx = math.cos(angulo_rad)
     dy = math.sin(angulo_rad)
     passo = 0.05
     dist = 0.0
     x = ox
     y = oy
+    cx_ant = int(ox + 0.5)
+    cy_ant = int(oy + 0.5)
     while dist < distancia_max:
         x += dx * passo
         y += dy * passo
         dist += passo
-        cx = int(round(x))
-        cy = int(round(y))
+        cx = int(x + 0.5)
+        cy = int(y + 0.5)
         if _eh_parede(fase, cx, cy):
-            return dist, True
-    return distancia_max, False
+            if cx != cx_ant:
+                lado = "vertical"
+            elif cy != cy_ant:
+                lado = "horizontal"
+            else:
+                lado = "frente"
+            return dist, True, x, y, lado
+        cx_ant = cx
+        cy_ant = cy
+    return distancia_max, False, x, y, "vazio"
 
 
-def _char_parede(dist, dist_max):
+def _char_parede(dist, dist_max, hit_x, hit_y, lado):
     """Escolhe um caractere conforme a distancia."""
     proporcao = dist / max(0.1, dist_max)
-    if proporcao < 0.2:
+    textura = int((abs(hit_x) * 5.0) + (abs(hit_y) * 7.0)) % 5
+    junta = textura == 0
+    if junta and proporcao < 0.55:
+        if lado == "vertical":
+            return "|"
+        if lado == "horizontal":
+            return "-"
+    if proporcao < 0.24:
         return "#"
-    if proporcao < 0.35:
-        return "@"
-    if proporcao < 0.5:
+    if proporcao < 0.42:
         return "%"
-    if proporcao < 0.65:
+    if proporcao < 0.60:
         return "*"
-    if proporcao < 0.8:
+    if proporcao < 0.76:
         return "+"
-    if proporcao < 0.9:
-        return "="
-    return ":"
+    if proporcao < 0.90:
+        return ":"
+    return "."
 
 
-def _char_teto(prop_altura):
-    if prop_altura < 0.3:
+def _char_teto(prop_altura, col):
+    if prop_altura < 0.35:
         return " "
-    if prop_altura < 0.6:
-        return "."
-    return "'"
-
-
-def _char_chao(prop_altura):
-    if prop_altura < 0.3:
+    if prop_altura < 0.78:
         return " "
-    if prop_altura < 0.6:
+    if col % 13 == 0:
         return "."
-    return "_"
+    return " "
+
+
+def _char_chao(prop_altura, col):
+    if prop_altura < 0.25:
+        return " "
+    if prop_altura < 0.62:
+        return "." if col % 7 else " "
+    if prop_altura < 0.86:
+        return "-" if col % 9 == 0 else "."
+    return "_" if col % 10 == 0 else "-"
 
 
 def _altura_coluna(dist_corrigida, altura_cena):
     """Quanto maior a distancia, menor a parede."""
     if dist_corrigida <= 0.1:
         return altura_cena
-    h = int(altura_cena / max(0.5, dist_corrigida))
+    h = int((altura_cena * 1.18) / max(0.45, dist_corrigida))
     if h < 1:
         h = 1
     if h > altura_cena:
@@ -112,6 +132,21 @@ def _normalizar_angulo(g):
     if g > 180.0:
         g -= 360.0
     return g
+
+
+def _cor_parede_por_distancia(st, cor_base, dist, dist_max):
+    proporcao = dist / max(0.1, dist_max)
+    if proporcao < 0.28:
+        return st.cor_de("parede_perto")
+    if proporcao > 0.78:
+        return st.cor_de("parede_longe")
+    return cor_base
+
+
+def _cor_chao_por_linha(cor_base, prop_y):
+    if prop_y > 0.72:
+        return "branco" if cor_base == "cinza" else cor_base
+    return cor_base
 
 
 def _coletar_entidades(st):
@@ -254,8 +289,20 @@ def _projetar_entidades(st, buf, depth, cena_y_min, cena_y_max,
         if dist_corr <= 0.1:
             continue
         col_centro = int((delta + fov_rad / 2) / fov_rad * (largura - 1))
-        altura_sprite = _altura_coluna(dist_corr, cena_altura)
-        largura_sprite = max(1, int(altura_sprite * 0.9))
+        altura_base = _altura_coluna(dist_corr, cena_altura)
+        if eh_item:
+            altura_sprite = max(3, int(altura_base * 0.46))
+            largura_sprite = max(3, int(altura_sprite * 0.9))
+        elif codigo_boss:
+            altura_sprite = max(6, int(altura_base * 1.0))
+            largura_sprite = max(5, int(altura_sprite * 1.05))
+        else:
+            altura_sprite = max(4, int(altura_base * 0.72))
+            largura_sprite = max(3, int(altura_sprite * 0.85))
+        if altura_sprite > cena_altura:
+            altura_sprite = cena_altura
+        if largura_sprite > largura // 3:
+            largura_sprite = max(1, largura // 3)
         visiveis.append((dist_corr, col_centro, altura_sprite,
                          largura_sprite, letra, cor, prio,
                          codigo_ini, codigo_boss, eh_item))
@@ -270,8 +317,9 @@ def _projetar_entidades(st, buf, depth, cena_y_min, cena_y_max,
         )
         sprite = _sprite_para_entidade(st, codigo_sprite)
         if sprite is not None and alt_sp >= 3:
+            cor_sprite = sprite.cor or cor
             _desenhar_sprite_em(
-                buf, sprite, cor, col_centro, lin_centro,
+                buf, sprite, cor_sprite, col_centro, lin_centro,
                 larg_sp, alt_sp, largura,
                 cena_y_max, depth, dist_corr,
             )
@@ -302,10 +350,14 @@ def _desenhar_arma_jogador(st, buf, largura, altura, cena_y_max):
     if w_orig == 0 or h_orig == 0:
         return
     espaco_max = cena_y_max - 1
-    alt_alvo = min(h_orig, max(3, espaco_max // 2))
-    larg_alvo = min(w_orig, max(8, largura // 3))
+    alt_alvo = min(h_orig, max(5, int(espaco_max * 0.55)))
+    larg_alvo = min(w_orig, max(12, int(largura * 0.45)))
     col_centro = largura // 2
     lin_topo = cena_y_max - alt_alvo
+    if getattr(st, "flash_tiro_frames", 0) > 0:
+        lin_topo = min(cena_y_max - alt_alvo + 1, lin_topo + 1)
+    elif getattr(st, "flash_recarga_frames", 0) > 0:
+        lin_topo = min(cena_y_max - alt_alvo + 2, lin_topo + 2)
     col_ini = col_centro - larg_alvo // 2
     for ry in range(alt_alvo):
         target_y = lin_topo + ry
@@ -328,6 +380,84 @@ def _desenhar_arma_jogador(st, buf, largura, altura, cena_y_max):
             buf[target_y][target_x] = (ch, sprite.cor)
 
 
+def _ponto(buf, y, x, ch, cor):
+    if 0 <= y < len(buf) and buf and 0 <= x < len(buf[0]):
+        buf[y][x] = (ch, cor)
+
+
+def _desenhar_mira(st, buf, largura, cena_y_min, cena_y_max):
+    cy = cena_y_min + (cena_y_max - cena_y_min) // 2
+    cx = largura // 2
+    arma = st.arma_atual()
+    ammo = st.ammo_arma() if arma is not None else 0
+    alvo = gameplay.alvo_na_mira(st, alcance=arma.alcance if arma else None)
+    texto = ""
+    cor = st.cor_de("mira")
+    centro = "+"
+    if getattr(st, "flash_recarga_frames", 0) > 0:
+        centro = "o"
+        texto = "REC"
+        cor = st.cor_de("arma")
+    elif ammo <= 0:
+        centro = "x"
+        texto = "SEM MUNICAO"
+        cor = st.cor_de("dano")
+    elif st.flash_hit_frames > 0:
+        centro = "X"
+        texto = "ACERTO"
+        cor = st.cor_de("item")
+    elif alvo is not None:
+        _, eh_boss, dist, _ = alvo
+        centro = "*"
+        texto = "BOSS {:.1f}m".format(dist) if eh_boss else "ALVO {:.1f}m".format(dist)
+        cor = st.cor_de("boss") if eh_boss else st.cor_de("inimigo")
+    _ponto(buf, cy, cx, centro, cor)
+    _ponto(buf, cy, cx - 2, "-", cor)
+    _ponto(buf, cy, cx + 2, "-", cor)
+    _ponto(buf, cy - 1, cx, "|", cor)
+    _ponto(buf, cy + 1, cx, "|", cor)
+    if texto:
+        _escrever_em_buffer(buf, max(cena_y_min, cy - 2),
+                            max(0, cx - len(texto) // 2), texto, cor)
+
+
+def _desenhar_feedback_visual(st, buf, largura, cena_y_min, cena_y_max):
+    cor_dano = st.cor_de("inimigo")
+    cor_item = st.cor_de("item")
+    cor_tiro = "amarelo"
+    if st.flash_dano_frames > 0:
+        for x in range(0, largura, 4):
+            _ponto(buf, cena_y_min, x, "!", cor_dano)
+            _ponto(buf, cena_y_max - 1, x, "!", cor_dano)
+        for y in range(cena_y_min + 1, cena_y_max - 1, 3):
+            _ponto(buf, y, 0, "!", cor_dano)
+            _ponto(buf, y, largura - 1, "!", cor_dano)
+    if st.flash_tiro_frames > 0:
+        cx = largura // 2
+        cy = cena_y_max - 6
+        for dy, texto in enumerate(("  *  ", " *** ", "** **")):
+            _escrever_em_buffer(buf, cy + dy, cx - 2, texto, cor_tiro)
+    if st.flash_item_frames > 0:
+        _escrever_em_buffer(buf, cena_y_max - 2, 2, "[ITEM]", cor_item)
+    if st.flash_aviso_frames > 0:
+        _escrever_em_buffer(buf, cena_y_max - 2, 2, "[!]", cor_dano)
+
+
+def _decair_feedback(st):
+    for nome in (
+        "flash_tiro_frames",
+        "flash_hit_frames",
+        "flash_dano_frames",
+        "flash_item_frames",
+        "flash_aviso_frames",
+        "flash_recarga_frames",
+    ):
+        if hasattr(st, nome):
+            valor = getattr(st, nome)
+            if valor > 0:
+                setattr(st, nome, valor - 1)
+
+
 def _desenhar_minimapa(st, buf, largura, altura):
     if not st.mostrar_minimapa:
         return
@@ -340,7 +470,7 @@ def _desenhar_minimapa(st, buf, largura, altura):
         return
     minx0 = largura - mapa_largura - 2
     miny0 = _LINHAS_HUD_TOPO
-    if minx0 < 0:
+    if minx0 < 0 or miny0 + mapa_altura + 1 >= altura:
         return
     cores = st.cores
     sobre = {}
@@ -356,14 +486,37 @@ def _desenhar_minimapa(st, buf, largura, altura):
     cor_sai = cores.get("saida", "azul")
     cor_chao = cores.get("chao", "preto")
     cor_item = cores.get("item", "amarelo")
+    cor_kit = cores.get("kit", cor_item)
+    cor_chave = cores.get("chave", cor_item)
+    cor_arma = cores.get("arma", "ciano")
     pj_x = st.jogador.cell_x()
     pj_y = st.jogador.cell_y()
+    visao = {}
+    angulo_base = math.radians(st.jogador.angulo)
+    for delta in (-0.22, 0.0, 0.22):
+        dx = math.cos(angulo_base + delta)
+        dy = math.sin(angulo_base + delta)
+        for passo in range(1, 5):
+            vx = int(pj_x + dx * passo + 0.5)
+            vy = int(pj_y + dy * passo + 0.5)
+            if not _dentro_do_mapa(fase, vx, vy):
+                break
+            if _eh_parede(fase, vx, vy):
+                break
+            visao[(vx, vy)] = "*"
+    borda_cor = cores.get("hud", "branco")
+    for x in range(mapa_largura + 2):
+        ch = "+" if x in (0, mapa_largura + 1) else "-"
+        buf[miny0][minx0 + x] = (ch, borda_cor)
+        buf[miny0 + mapa_altura + 1][minx0 + x] = (ch, borda_cor)
     for ry in range(mapa_altura):
-        sy = miny0 + ry
+        sy = miny0 + 1 + ry
         if sy >= altura:
             break
+        buf[sy][minx0] = ("|", borda_cor)
+        buf[sy][minx0 + mapa_largura + 1] = ("|", borda_cor)
         for rx in range(mapa_largura):
-            sx = minx0 + rx
+            sx = minx0 + 1 + rx
             if sx >= largura:
                 break
             celx = rx + 1
@@ -375,13 +528,22 @@ def _desenhar_minimapa(st, buf, largura, altura):
                 letra, cor = sobre[(celx, cely)]
                 buf[sy][sx] = (letra, cor)
                 continue
+            if (celx, cely) in visao:
+                buf[sy][sx] = ("*", cor_jog)
+                continue
             ch = fase.mapa[ry][rx]
             if ch == "#":
                 buf[sy][sx] = ("#", cor_par)
             elif ch == "X":
                 buf[sy][sx] = ("X", cor_sai)
-            elif ch in ("K", "A", "C", "W"):
+            elif ch == "K":
+                buf[sy][sx] = ("+", cor_kit)
+            elif ch == "A":
                 buf[sy][sx] = (ch, cor_item)
+            elif ch == "C":
+                buf[sy][sx] = (ch, cor_chave)
+            elif ch == "W":
+                buf[sy][sx] = (ch, cor_arma)
             else:
                 buf[sy][sx] = (".", cor_chao)
 
@@ -418,7 +580,7 @@ def _escrever_em_buffer(buf, linha, coluna, texto, cor):
 def _desenhar_hud(st, buf, largura, altura):
     cores = st.cores
     cor_hud = cores.get("hud", "branco")
-    cor_dano = cores.get("inimigo", "vermelho")
+    cor_dano = cores.get("dano", cores.get("inimigo", "vermelho"))
     cor_jog = cores.get("jogador", "verde")
     cor_boss = cores.get("boss", "magenta")
     _escrever_em_buffer(buf, 0, 0, st.titulo, cor_hud)
@@ -431,9 +593,9 @@ def _desenhar_hud(st, buf, largura, altura):
     barra_vida = _barra(st.jogador.vida, st.jogador.vida_max, 10)
     barra_ammo = _barra(ammo, ammo_max, 10, "*")
     fase_nome = st.fase_atual.nome if st.fase_atual else "-"
-    linha_hud = "VIDA {} {}/{}  ARMA {} {} {}/{}  DANO {}  CHAVE {}  FASE {}".format(
+    linha_hud = "VIDA {} {}/{}  {} {} {}/{}  DANO {}  CHAVE {}".format(
         barra_vida, st.jogador.vida, st.jogador.vida_max,
-        nome_arma, barra_ammo, ammo, ammo_max, dano, chave, fase_nome,
+        nome_arma, barra_ammo, ammo, ammo_max, dano, chave,
     )
     _escrever_em_buffer(buf, 1, 0, linha_hud, cor_hud)
     bi = st.fase_atual.boss_instancia if st.fase_atual else None
@@ -443,10 +605,17 @@ def _desenhar_hud(st, buf, largura, altura):
         _escrever_em_buffer(buf, 2, 0, texto, cor_boss)
     elif bi is not None and not bi.vivo:
         _escrever_em_buffer(buf, 2, 0, bi.nome + " DERROTADO", cor_boss)
-    objetivo = "OBJETIVO: " + (st.status or "")
+    else:
+        texto_fase = "FASE {}  INIMIGOS {}  SAIDA {}".format(
+            fase_nome,
+            st.inimigos_vivos() if st.fase_atual else 0,
+            "LIBERADA" if st.saida_liberada() else "BLOQUEADA",
+        )
+        _escrever_em_buffer(buf, 2, 0, texto_fase, cor_hud)
+    objetivo = "OBJ: " + (st.status or "")
     _escrever_em_buffer(buf, altura - 4, 0, objetivo, cor_hud)
     if st.fase_atual is not None:
-        info = "Inimigos restantes: {}   Saida: {}".format(
+        info = "Inimigos: {}   Saida: {}".format(
             st.inimigos_vivos(),
             "LIBERADA" if st.saida_liberada() else "BLOQUEADA",
         )
@@ -473,12 +642,12 @@ def _desenhar_hud(st, buf, largura, altura):
     elif st.jogador.dano_recente > 0:
         _escrever_em_buffer(
             buf, altura - 2, 0,
-            "DANO RECEBIDO -" + str(st.jogador.dano_recente), cor_dano,
+            "DANO -" + str(st.jogador.dano_recente) + " | "
+            + st.mensagem, cor_dano,
         )
     else:
         _escrever_em_buffer(buf, altura - 2, 0, st.mensagem, cor_hud)
-    rodape = ("W avanca  S recua  A esq  D dir  F atira  "
-              "R rec  Z/X arma  Q sair")
+    rodape = "W/S mover  A/D girar  F tiro  R recarrega  Z/X arma  Q sair"
     _escrever_em_buffer(buf, altura - 1, 0, rodape, cor_hud)
 
 
@@ -506,7 +675,7 @@ def desenhar(st):
     for col in range(largura):
         prop = col / max(1, largura - 1)
         angulo_raio = angulo_jog - fov_rad / 2 + prop * fov_rad
-        dist, bateu = _lancar_raio(
+        dist, bateu, hit_x, hit_y, lado = _lancar_raio(
             st.fase_atual, st.jogador.x, st.jogador.y,
             angulo_raio, distancia_max,
         )
@@ -517,18 +686,29 @@ def desenhar(st):
         altura_parede = _altura_coluna(dist_corr, cena_altura)
         topo = cena_y_min + (cena_altura - altura_parede) // 2
         base = topo + altura_parede
-        char_parede = _char_parede(dist_corr, distancia_max) if bateu else " "
+        char_parede = (
+            _char_parede(dist_corr, distancia_max, hit_x, hit_y, lado)
+            if bateu else " "
+        )
+        cor_parede_col = _cor_parede_por_distancia(
+            st, cor_parede, dist_corr, distancia_max
+        )
         for y in range(cena_y_min, topo):
             prop_y = (topo - y) / max(1, (topo - cena_y_min))
-            buf[y][col] = (_char_teto(prop_y), cor_teto)
+            buf[y][col] = (_char_teto(prop_y, col), cor_teto)
         for y in range(topo, base):
-            buf[y][col] = (char_parede, cor_parede)
+            buf[y][col] = (char_parede, cor_parede_col)
         for y in range(base, cena_y_max):
             prop_y = (y - base) / max(1, (cena_y_max - base))
-            buf[y][col] = (_char_chao(prop_y), cor_chao)
+            buf[y][col] = (
+                _char_chao(prop_y, col),
+                _cor_chao_por_linha(cor_chao, prop_y),
+            )
     _projetar_entidades(st, buf, depth, cena_y_min, cena_y_max,
                          fov_rad, largura, distancia_max)
     _desenhar_arma_jogador(st, buf, largura, altura, cena_y_max)
+    _desenhar_feedback_visual(st, buf, largura, cena_y_min, cena_y_max)
+    _desenhar_mira(st, buf, largura, cena_y_min, cena_y_max)
     _desenhar_minimapa(st, buf, largura, altura)
     _desenhar_hud(st, buf, largura, altura)
     saida_linhas = []
@@ -542,3 +722,4 @@ def desenhar(st):
         saida_linhas.append("".join(partes) + "\033[K")
     terminal.escrever("\n".join(saida_linhas) + "\033[J\n")
     terminal.descarregar()
+    _decair_feedback(st)

@@ -65,11 +65,11 @@ class Jogador:
 
     def cell_x(self):
         """Coluna inteira em que o jogador esta (1-indexado)."""
-        return int(round(self.x))
+        return int(self.x + 0.5)
 
     def cell_y(self):
         """Linha inteira em que o jogador esta (1-indexado)."""
-        return int(round(self.y))
+        return int(self.y + 0.5)
 
     def aplicar_direcao(self, nome_cardinal):
         """Define direcao cardinal e angulo correspondente."""
@@ -212,8 +212,16 @@ class GameState:
         self.raios = 80
         self.distancia_visao = 18
         self.mostrar_minimapa = True
-        self.passo_rotacao = 15.0
-        self.passo_movimento = 0.5
+        self.sensibilidade_padrao = 7.5
+        self.passo_rotacao = 10.0
+        self.passo_movimento = 0.35
+        self.tolerancia_mira = 5.0
+        self.flash_tiro_frames = 0
+        self.flash_hit_frames = 0
+        self.flash_dano_frames = 0
+        self.flash_item_frames = 0
+        self.flash_aviso_frames = 0
+        self.flash_recarga_frames = 0
 
     def buscar_fase(self, nome):
         for f in self.fases:

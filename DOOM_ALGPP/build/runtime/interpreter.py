@@ -23,6 +23,13 @@ def _para_inteiro(valor, padrao=0):
         return padrao
 
 
+def _para_float(valor, padrao=0.0):
+    try:
+        return float(valor)
+    except (TypeError, ValueError):
+        return padrao
+
+
 def montar_estado(declaracoes):
     """Recebe a lista de Declaracoes do parser e devolve um GameState."""
     st = GameState()
@@ -70,6 +77,26 @@ def _aplicar_decl(st, decl):
             )
         if "mostrar_minimapa" in c:
             st.mostrar_minimapa = (c["mostrar_minimapa"] == "sim")
+        if "sensibilidade_padrao" in c:
+            st.sensibilidade_padrao = _para_float(
+                c["sensibilidade_padrao"], st.sensibilidade_padrao
+            )
+        if "passo_rotacao" in c:
+            st.passo_rotacao = _para_float(
+                c["passo_rotacao"], st.passo_rotacao
+            )
+        if "passo_movimento" in c:
+            st.passo_movimento = _para_float(
+                c["passo_movimento"], st.passo_movimento
+            )
+        if "dano_max_por_tick" in c:
+            st.dano_max_por_tick = _para_inteiro(
+                c["dano_max_por_tick"], st.dano_max_por_tick
+            )
+        if "tolerancia_mira" in c:
+            st.tolerancia_mira = _para_float(
+                c["tolerancia_mira"], st.tolerancia_mira
+            )
         return
     if tipo_decl == "cores":
         for papel, cor in decl.campos.items():

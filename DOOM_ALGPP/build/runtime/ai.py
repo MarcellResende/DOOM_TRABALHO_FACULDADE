@@ -40,7 +40,7 @@ def _celula_livre(st, fase, x, y, ignorar=None):
         return False
     if fase.mapa[y - 1][x - 1] == "#":
         return False
-    if st.jogador.x == x and st.jogador.y == y:
+    if st.jogador.cell_x() == x and st.jogador.cell_y() == y:
         return False
     for outro in fase.inimigos_instancia:
         if outro is ignorar:
@@ -121,7 +121,7 @@ def _mover_inimigo(st, fase, ini):
     if tipo.movimento != "perseguir":
         return
     for (sdx, sdy) in _passos_perseguir(
-        ini.x, ini.y, st.jogador.x, st.jogador.y
+        ini.x, ini.y, st.jogador.cell_x(), st.jogador.cell_y()
     ):
         nx = ini.x + sdx
         ny = ini.y + sdy
@@ -133,14 +133,15 @@ def _mover_inimigo(st, fase, ini):
 
 def _atacar_jogador_corpo(st, ini):
     """Se inimigo esta adjacente, devolve o dano. Caso contrario 0."""
-    if not _adjacente_ao_jogador(
-        ini.x, ini.y, st.jogador.x, st.jogador.y
-    ):
-        return 0
     tipo = st.inimigos.get(ini.codigo)
     if tipo is None:
         return 0
     if tipo.ataque == "distancia":
+        return 0
+    alcance = max(1, tipo.alcance)
+    px = st.jogador.cell_x()
+    py = st.jogador.cell_y()
+    if max(abs(ini.x - px), abs(ini.y - py)) > alcance:
         return 0
     return tipo.dano
 
@@ -154,8 +155,10 @@ def _ataque_distancia(st, fase, ini):
     if tipo.ataque != "distancia":
         return 0
     alcance = max(1, tipo.alcance)
+    px = st.jogador.cell_x()
+    py = st.jogador.cell_y()
     if not _linha_de_visao_limpa(
-        fase, ini.x, ini.y, st.jogador.x, st.jogador.y, alcance
+        fase, ini.x, ini.y, px, py, alcance
     ):
         return 0
     return tipo.dano
@@ -167,7 +170,7 @@ def _mover_boss(st, fase):
     if bi is None or not bi.vivo:
         return
     for (sdx, sdy) in _passos_perseguir(
-        bi.x, bi.y, st.jogador.x, st.jogador.y
+        bi.x, bi.y, st.jogador.cell_x(), st.jogador.cell_y()
     ):
         nx = bi.x + sdx
         ny = bi.y + sdy
@@ -185,8 +188,8 @@ def _ataque_boss(st, fase):
     tipo = st.bosses.get(bi.codigo)
     if tipo is None:
         return 0
-    dx = abs(bi.x - st.jogador.x)
-    dy = abs(bi.y - st.jogador.y)
+    dx = abs(bi.x - st.jogador.cell_x())
+    dy = abs(bi.y - st.jogador.cell_y())
     if max(dx, dy) <= max(1, tipo.alcance):
         return tipo.dano
     return 0
@@ -201,6 +204,8 @@ def _aplicar_dano_total(st, dano, fonte):
         dano = cap
     st.jogador.vida -= dano
     st.jogador.dano_recente = dano
+    if hasattr(st, "flash_dano_frames"):
+        st.flash_dano_frames = max(st.flash_dano_frames, 12)
     if st.jogador.vida <= 0:
         st.jogador.vida = 0
         st.jogador.vivo = False
@@ -208,7 +213,7 @@ def _aplicar_dano_total(st, dano, fonte):
         st.mensagem = "Voce foi derrotado"
         return
     if fonte:
-        st.mensagem = fonte + " atacou (-{})".format(dano)
+        st.mensagem = "Ataque de {} (-{})".format(fonte.upper(), dano)
 
 
 def atualizar(st, tick):
@@ -233,8 +238,9 @@ def atualizar(st, tick):
         cadencia = max(1, tipo.cadencia)
         if tick % cadencia != 0:
             continue
+        dano_corpo_previo = _atacar_jogador_corpo(st, ini)
         _mover_inimigo(st, fase, ini)
-        d = _atacar_jogador_corpo(st, ini)
+        d = dano_corpo_previo
         if d <= 0:
             d = _ataque_distancia(st, fase, ini)
         if d > 0:
@@ -246,11 +252,12 @@ def atualizar(st, tick):
         if tipo_b is not None:
             cad_b = max(1, tipo_b.cadencia)
             if tick % cad_b == 0:
+                dano_boss_previo = _ataque_boss(st, fase)
                 _mover_boss(st, fase)
-                d = _ataque_boss(st, fase)
+                d = dano_boss_previo
                 if d > 0:
                     dano_acumulado += d
-                    ultimo_tipo = tipo_b.codigo
+                    ultimo_tipo = tipo_b.nome
     if dano_acumulado > 0:
         _aplicar_dano_total(st, dano_acumulado, ultimo_tipo)
     _verificar_vitoria(st)

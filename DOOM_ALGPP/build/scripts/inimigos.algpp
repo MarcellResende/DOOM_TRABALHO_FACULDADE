@@ -1,10 +1,10 @@
 inimigo grunt
     letra G
     vida 1
-    dano 6
+    dano 3
     cor vermelho
     movimento perseguir
-    cadencia 2
+    cadencia 4
     ataque corpo
     alcance 1
 fiminimigo
@@ -12,10 +12,10 @@ fiminimigo
 inimigo brute
     letra B
     vida 3
-    dano 12
+    dano 8
     cor vermelho
     movimento perseguir
-    cadencia 3
+    cadencia 6
     ataque corpo
     alcance 1
 fiminimigo
@@ -23,10 +23,10 @@ fiminimigo
 inimigo stalker
     letra S
     vida 1
-    dano 5
-    cor vermelho
+    dano 4
+    cor magenta
     movimento perseguir
-    cadencia 1
+    cadencia 4
     ataque corpo
     alcance 1
 fiminimigo
@@ -34,10 +34,10 @@ fiminimigo
 inimigo spitter
     letra P
     vida 2
-    dano 6
-    cor vermelho
+    dano 4
+    cor amarelo
     movimento parado
-    cadencia 2
+    cadencia 6
     ataque distancia
     alcance 5
 fiminimigo
@@ -45,10 +45,10 @@ fiminimigo
 inimigo sentinel
     letra N
     vida 2
-    dano 10
-    cor vermelho
+    dano 6
+    cor ciano
     movimento perseguir
-    cadencia 3
+    cadencia 6
     ataque corpo
     alcance 1
 fiminimigo

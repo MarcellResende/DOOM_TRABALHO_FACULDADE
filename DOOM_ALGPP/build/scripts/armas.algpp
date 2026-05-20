@@ -1,35 +1,35 @@
 arma pistola
     nome "PISTOLA"
-    dano 1
-    municao 12
-    municao_max 12
-    alcance 5
+    dano 2
+    municao 18
+    municao_max 18
+    alcance 6
     cor ciano
 fimarma
 
 arma shotgun
     nome "SHOTGUN"
-    dano 2
-    municao 7
-    municao_max 7
-    alcance 3
+    dano 4
+    municao 8
+    municao_max 8
+    alcance 4
     cor amarelo
 fimarma
 
 arma rifle
     nome "RIFLE"
     dano 3
-    municao 14
-    municao_max 14
-    alcance 6
+    municao 24
+    municao_max 24
+    alcance 7
     cor verde
 fimarma
 
 arma cannon
     nome "CANNON"
-    dano 5
-    municao 5
-    municao_max 5
-    alcance 5
+    dano 6
+    municao 6
+    municao_max 6
+    alcance 6
     cor magenta
 fimarma

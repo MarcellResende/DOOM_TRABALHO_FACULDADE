@@ -1,173 +1,187 @@
 sprite boss_overlord
-    cor magenta
+    cor magenta_brilho
     linhas inicio
-           _______
-         /  X   X  \
-        | |       | |
-        |  \=====/  |
-        |  V V V V  |
-         \  =====  /
-          \_______/
-            | | |
-           / / \ \
+          __/^^^^^\__
+        _/  O   O  \_
+       /|  /#####\  |\
+      | | |  ###  | | |
+      | |  \===== / | |
+       \|___|_|_|___|/
+          _/  |  \_
+        _/____|____\_
+       /__/       \__\
     fimlinhas
 fimsprite
 
 sprite inimigo_grunt
-    cor vermelho
+    cor vermelho_brilho
     linhas inicio
-          ___
-         / G \
-         \_+_/
-         /|||\
-         / | \
+         .-===-.
+        /  G G  \
+        |  ___  |
+        | /###\ |
+          / | \
+         /_/ \_\
     fimlinhas
 fimsprite
 
 sprite inimigo_brute
-    cor vermelho
+    cor vermelho_brilho
     linhas inicio
-          _____
-         / B B \
-         | ### |
-         |/| |\|
-          | | |
-         /  |  \
+        .-#####-.
+       / B  _  B \
+      |   /###\   |
+      |  |#####|  |
+       \__\___/__/
+        _/|___|\_
+       /__|   |__\
     fimlinhas
 fimsprite
 
 sprite inimigo_stalker
-    cor vermelho
+    cor magenta_brilho
     linhas inicio
-           .S.
-          /|\
-          /|\
-          / \
+          /\S/\
+         /_!!_\
+        /| \/ |\
+          \__/
+         _/||\_
+        /_/  \_\
     fimlinhas
 fimsprite
 
 sprite inimigo_spitter
-    cor vermelho
+    cor amarelo_brilho
     linhas inicio
-          ___
-        (P=P)
-         \_/
-          |
-         / \
+          __P__
+        _( o o )_
+       /  \___/  \
+       |  <=== > |
+        \__=:=__/
+           / \
+          /___\
     fimlinhas
 fimsprite
 
 sprite inimigo_sentinel
-    cor vermelho
+    cor ciano_brilho
     linhas inicio
-         [N N]
-         |***|
-         [___]
-          |||
-          / \
+         [\ N /]
+         |#\ /#|
+         |# | #|
+        /|# | #|\
+       /_|__|__|_\
+          / | \
+         /_/ \_\
     fimlinhas
 fimsprite
 
 sprite arma_pistola
-    cor branco
+    cor ciano_brilho
     linhas inicio
-
-
-                          ___
-                         |   |
-                         | o |
-                       __|   |__
-                      |_________|
-                       |  ___  |
-                       | |   | |
-                       |_|   |_|
+              __
+             /[]\
+             |__|
+              ||
+           ___||___
+          /___  ___\
+             /__\
     fimlinhas
 fimsprite
 
 sprite arma_shotgun
-    cor amarelo
+    cor amarelo_brilho
     linhas inicio
-                  _________________
-                 [_________________]
-                       |       |
-                       |       |
-                    [#####] [#####]
-                    [#####] [#####]
-                       \_______/
+           __      __
+          /[]\====/[]\
+          |__|====|__|
+            \======/
+          ___||||||___
+         /___/____\___\
+            /_/  \_\
     fimlinhas
 fimsprite
 
 sprite arma_rifle
-    cor verde
+    cor verde_brilho
     linhas inicio
-
-                ___________________
-              =[____________________]====
-                       |       |
-                     [#######]
-                     [#######]
-                       |   |
-                       |   |
+                /\
+           ____/[]\____
+       ___/============\___
+      /___   RIFLE    ___/
+          \___||||___/
+            __||||__
+           /__/  \__\
     fimlinhas
 fimsprite
 
 sprite arma_cannon
-    cor magenta
+    cor magenta_brilho
     linhas inicio
-                  _________________
-                 /                 \
-                [        O         ]
-                 \_________________/
-                       |||||
-                    [#########]
-                    [#########]
-                       \___/
+              .-=====-.
+           __/  ( O )  \__
+          /__  CANNON   __\
+             \__=====__/
+          _____[|||]_____
+         /_____/___\_____\
+            __/   \__
     fimlinhas
 fimsprite
 
 sprite item_kit
-    cor verde
+    cor verde_brilho
     linhas inicio
-         +---+
-         |KIT|
-         +---+
+          .-----.
+         /  + +  \
+        |  KIT   |
+        |   +    |
+         \_____/
     fimlinhas
 fimsprite
 
 sprite item_ammo
-    cor amarelo
+    cor amarelo_brilho
     linhas inicio
-         +---+
-         |AMO|
-         +---+
+         /| /| /|
+        /_|/_|/_|
+        |A|M|O| |
+        |_|_|_|_|
+          || ||
     fimlinhas
 fimsprite
 
 sprite item_chave
-    cor amarelo
+    cor amarelo_brilho
     linhas inicio
-         +---+
-         |CHV|
-         +---+
+           __
+          /  \__
+          \__/  \___
+             |__|__|
+                |_
+                |_|
     fimlinhas
 fimsprite
 
 sprite item_arma
-    cor ciano
+    cor ciano_brilho
     linhas inicio
-         +---+
-         |ARM|
-         +---+
+           _________
+        __/___[]____\__
+       /__  WEAPON  __/
+          \__||||__/
+             ||||
+            /____\
     fimlinhas
 fimsprite
 
 sprite saida
-    cor azul
+    cor ciano_brilho
     linhas inicio
-        +-----+
-        |EXIT |
-        |  |  |
-        |  |  |
-        +-----+
+        .-----------.
+        | EXIT  >>  |
+        |  [====]   |
+        |  |    |   |
+        |  |____|   |
+        '-----------'
     fimlinhas
 fimsprite

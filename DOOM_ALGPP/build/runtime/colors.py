@@ -16,6 +16,15 @@ _FG = {
     "ciano":    "\033[36m",
     "branco":   "\033[37m",
     "cinza":    "\033[90m",
+    "cinza_escuro":     "\033[2;37m",
+    "vermelho_brilho":  "\033[91m",
+    "verde_brilho":     "\033[92m",
+    "amarelo_brilho":   "\033[93m",
+    "azul_brilho":      "\033[94m",
+    "magenta_brilho":   "\033[95m",
+    "ciano_brilho":     "\033[96m",
+    "branco_brilho":    "\033[97m",
+    "azul_escuro":      "\033[2;34m",
 }
 
 _BG = {
@@ -28,6 +37,15 @@ _BG = {
     "ciano":    "\033[46m",
     "branco":   "\033[47m",
     "cinza":    "\033[100m",
+    "cinza_escuro":     "\033[40m",
+    "vermelho_brilho":  "\033[101m",
+    "verde_brilho":     "\033[102m",
+    "amarelo_brilho":   "\033[103m",
+    "azul_brilho":      "\033[104m",
+    "magenta_brilho":   "\033[105m",
+    "ciano_brilho":     "\033[106m",
+    "branco_brilho":    "\033[107m",
+    "azul_escuro":      "\033[44m",
 }
 
 

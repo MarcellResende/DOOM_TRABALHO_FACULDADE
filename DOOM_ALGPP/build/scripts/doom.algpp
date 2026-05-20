@@ -4,32 +4,42 @@ configuracao
     titulo "DoomALG++"
     largura 80
     altura 24
-    fps 30
+    fps 40
     input tempo_real
     renderizacao raycast
-    fov 60
+    fov 62
     raios 80
-    distancia_visao 18
+    distancia_visao 15
     mostrar_minimapa sim
+    sensibilidade_padrao 7.5
+    passo_rotacao 7.5
+    passo_movimento 0.28
+    tolerancia_mira 5.5
+    dano_max_por_tick 12
 fimconfiguracao
 
 cores
     parede cinza
-    chao preto
-    teto azul
-    jogador verde
-    inimigo vermelho
-    boss magenta
-    item amarelo
-    saida azul
-    hud branco
-    chave amarelo
-    arma ciano
+    parede_perto branco_brilho
+    parede_longe cinza_escuro
+    chao cinza_escuro
+    teto azul_escuro
+    jogador verde_brilho
+    inimigo vermelho_brilho
+    boss magenta_brilho
+    item amarelo_brilho
+    kit verde_brilho
+    saida ciano_brilho
+    hud branco_brilho
+    chave amarelo_brilho
+    arma ciano_brilho
+    mira ciano_brilho
+    dano vermelho_brilho
 fimcores
 
 jogador
-    vida 120
-    vida_max 120
+    vida 140
+    vida_max 140
     posicao 3 2
     direcao leste
     arma_inicial pistola
