@@ -1,0 +1,1951 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>DOOM PORTUGOL - RIP AND TEAR! | Marine vs Inferno</title>
+    <link
+      rel="shortcut icon"
+      href="./img/doom-favicon.jpg"
+      type="image/x-icon"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DotGothic16&display=swap");
+      @font-face {
+        font-family: "Doom";
+        src: url("font/DooM.ttf");
+      }
+
+      @font-face {
+        font-family: "AmazDoomL";
+        src: url("./font/AmazDooMLeft.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "AmazDoomR";
+        src: url("./font/AmazDooMRight.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #050608;
+        font-family: "DotGothic16", sans-serif, monospace;
+      }
+
+      body {
+        padding: 16px;
+        background: linear-gradient(145deg, #0a0c12 0%, #030507 100%);
+      }
+
+      .damage-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.1s ease;
+      }
+
+      .damage-overlay.active {
+        opacity: 1;
+      }
+
+      .screen-blood {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(139, 0, 0, 0) 0%,
+          rgba(139, 0, 0, 0.3) 50%,
+          rgba(180, 0, 0, 0.6) 80%,
+          rgba(100, 0, 0, 0.8) 100%
+        );
+        mix-blend-mode: multiply;
+      }
+
+      .blood-splatter {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="30" r="3" fill="%238b0000" opacity="0.6"/><circle cx="75" cy="25" r="4" fill="%238b0000" opacity="0.5"/><circle cx="45" cy="80" r="5" fill="%238b0000" opacity="0.4"/><circle cx="85" cy="70" r="3" fill="%238b0000" opacity="0.7"/><circle cx="15" cy="85" r="4" fill="%238b0000" opacity="0.5"/><path d="M30 50 Q35 40 40 50 Q45 60 30 50" fill="%238b0000" opacity="0.4"/><path d="M60 20 Q65 10 70 20 Q75 30 60 20" fill="%238b0000" opacity="0.5"/></svg>');
+        background-repeat: repeat;
+        background-size: 100px 100px;
+        opacity: 0;
+        animation: bloodSplatter 0.5s ease-out forwards;
+      }
+
+      @keyframes bloodSplatter {
+        0% {
+          opacity: 0;
+          transform: scale(1);
+        }
+        20% {
+          opacity: 0.8;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.2);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        10% {
+          transform: translate(-5px, -3px);
+        }
+        20% {
+          transform: translate(4px, 2px);
+        }
+        30% {
+          transform: translate(-3px, 4px);
+        }
+        40% {
+          transform: translate(2px, -2px);
+        }
+        50% {
+          transform: translate(-2px, 3px);
+        }
+        60% {
+          transform: translate(1px, -1px);
+        }
+        70% {
+          transform: translate(-1px, 2px);
+        }
+        80% {
+          transform: translate(0px, -1px);
+        }
+        90% {
+          transform: translate(1px, 0px);
+        }
+      }
+
+      .shake-active {
+        animation: shake 0.3s ease-in-out;
+      }
+
+      /* Efeito de pulso vermelho nas bordas */
+      .red-pulse {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 999;
+        box-shadow: inset 0 0 50px 20px rgba(255, 0, 0, 0);
+        animation: redPulse 0.5s ease-out forwards;
+      }
+
+      @keyframes redPulse {
+        0% {
+          box-shadow: inset 0 0 0 0 rgba(255, 0, 0, 0);
+        }
+        50% {
+          box-shadow: inset 0 0 100px 40px rgba(255, 0, 0, 0.6);
+        }
+        100% {
+          box-shadow: inset 0 0 0 0 rgba(255, 0, 0, 0);
+        }
+      }
+
+      @keyframes cameraShake {
+        0% {
+          transform: translate(0px, 0px);
+        }
+        25% {
+          transform: translate(-3px, 2px);
+        }
+        50% {
+          transform: translate(3px, -2px);
+        }
+        75% {
+          transform: translate(-2px, -1px);
+        }
+        100% {
+          transform: translate(2px, 1px);
+        }
+      }
+
+      .shake-camera {
+        animation: cameraShake 0.3s ease-in-out;
+      }
+
+      .container {
+        height: 100%;
+        padding-bottom: 100px;
+        position: relative;
+      }
+
+      .doom-title {
+        display: flex;
+        width: 100%;
+        height: 100px;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 8px;
+
+        img {
+          width: 200px;
+          height: 200px;
+        }
+      }
+
+      .intro-character-container {
+        display: none;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: rgba(
+          0,
+          0,
+          0,
+          0.6
+        ); /* Um pouco mais escuro para destacar o menu */
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        transition: all 0.3s ease;
+
+        .character-content {
+          width: 650px;
+          height: 380px; /* Um pouco mais alto para dar respiro ao texto */
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          padding: 25px 15px 15px 15px;
+
+          /* TEXTURA DO PAINEL PRINCIPAL: Metal escovado simulando chapa pesada */
+          background:
+            repeating-linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.03) 0px,
+              rgba(255, 255, 255, 0.03) 2px,
+              transparent 2px,
+              transparent 4px
+            ),
+            linear-gradient(180deg, #535453 0%, #3a3a3a 10%, #2b2b2b 100%);
+
+          /* BORDA RETRÔ: Simula o chanfrado de metal 3D dos anos 90 (Estilo Bevel) */
+          border: 4px solid #3a3a3a;
+          border-top-color: #737573; /* Luz vindo de cima */
+          border-left-color: #5a5c5a; /* Luz vindo da esquerda */
+          border-right-color: #1a1a1a; /* Sombra na direita */
+          border-bottom-color: #111111; /* Sombra embaixo */
+
+          /* Sombra externa e interna simulando rebites/profundidade nas bordas */
+          box-shadow:
+            0px 10px 20px rgba(0, 0, 0, 0.8),
+            inset 0 0 10px rgba(0, 0, 0, 0.8);
+          position: relative;
+
+          .character-image-container {
+            height: 100%;
+            width: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Coloca o Doomguy pisando no chão da caixinha */
+            overflow: hidden;
+            border: 3px solid #1a1a1a;
+
+            /* O GRADIENTE DO NICHO: Escuro -> Claro -> Escuro (Simula curvatura de metal iluminado) */
+            background: linear-gradient(
+              90deg,
+              #151615 0%,
+              #33291d 20%,
+              #444544 50%,
+              #33291d 80%,
+              #151615 100%
+            );
+
+            /* Sombra interna pesada para dar o efeito de "recorte/buraco" na parede */
+            box-shadow:
+              inset 10px 0px 15px rgba(0, 0, 0, 0.85),
+              inset -10px 0px 15px rgba(0, 0, 0, 0.85),
+              inset 0px 12px 10px rgba(0, 0, 0, 0.9);
+
+            img {
+              height: 95%;
+              object-fit: contain; /* Não distorce e mantém a proporção do corpo inteiro */
+
+              /* O SEGREDO DO RETRÔ: Impede que o navegador embace os pixels do Doomguy */
+              image-rendering: pixelated;
+              image-rendering: crisp-edges;
+              filter: drop-shadow(
+                5px 5px 0px rgba(0, 0, 0, 0.7)
+              ); /* Sombra projetada do boneco na parede */
+            }
+          }
+
+          .character-container-text {
+            display: flex;
+            flex-direction: column;
+            width: 360px;
+            height: 100%;
+
+            > p {
+              color: #fff;
+              font-weight: 700;
+              text-align: center;
+              font-family: Arial, Helvetica, sans-serif;
+              margin-top: 10px;
+            }
+
+            .character-content-text {
+              background-color: #000000;
+              display: flex;
+              flex-direction: column;
+              justify-content: flex-start;
+              gap: 12px;
+              padding: 15px;
+              height: 100%;
+              width: 100%;
+              box-sizing: border-box;
+
+              /* Borda interna escura para a caixa de texto */
+              border: 2px solid #1a1a1a;
+              box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.8);
+              span {
+                color: #ff0000; /* Vermelho puro e agressivo do Doom */
+                font-weight: bold;
+                text-shadow: 1px 1px 0px #000; /* Sombra seca de pixel na fonte */
+              }
+
+              p {
+                color: #df9b00; /* O clássico tom de dourado/bronze antigo dos menus do jogo */
+                font-size: 0.85em;
+                line-height: 1.4;
+                letter-spacing: 0.5px;
+                font-weight: bold;
+                margin: 0;
+                text-shadow: 1px 1px 0px #000;
+                /* Se você usar uma Pixel Font de DOS, adicione as propriedades abaixo: */
+                /* font-family: 'Perfect DOS VGA 437', monospace; */
+              }
+            }
+          }
+        }
+      }
+
+      .game-container {
+        width: 100%;
+        height: 100%;
+        background: #000000cc;
+        border-radius: 24px;
+        border: 1px solid #3e2a1f;
+        padding: 1rem;
+        box-shadow:
+          0 20px 35px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .game-container::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.1) 0px,
+          rgba(0, 0, 0, 0.1) 2px,
+          transparent 2px,
+          transparent 4px
+        );
+        pointer-events: none;
+        border-radius: 24px;
+      }
+
+      .doom-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        background: #0b0e14;
+        border-radius: 18px;
+      }
+
+      .info-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+
+        padding: 12px 16px;
+
+        background: #637879d7;
+        border-bottom: 3px solid #b53b1c;
+      }
+
+      .stat {
+        background: #00000099;
+        padding: 6px 12px;
+        border-radius: 20px;
+        border-left: 3px solid #e35f21;
+
+        color: #f0e6a0;
+        font-weight: bold;
+        font-size: 0.95rem;
+      }
+
+      .stat span {
+        color: #f68836;
+      }
+
+      .icon {
+        color: #f68836;
+      }
+
+      .controls-tip {
+        background: #000000aa;
+        padding: 6px 12px;
+        border-radius: 20px;
+
+        color: #deb887;
+        font-size: 0.75rem;
+        font-weight: bold;
+      }
+
+      .doomInterface {
+        flex: 1;
+
+        display: flex;
+        overflow: hidden;
+
+        background: #000;
+      }
+
+      /* ================= GAME ================= */
+
+      .game-area {
+        width: 70%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: linear-gradient(360deg, #cc0d0dbe, #5c0506bd, #461803b4);
+        overflow: hidden;
+      }
+
+      .doom-face-player {
+        width: 200px;
+        height: 200px;
+        display: none;
+        position: relative;
+        border: 3px solid #2a2e32;
+        margin: 10px;
+        align-self: flex-end;
+        margin-left: auto;
+
+        img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .canvas-wrapper {
+        width: 50%;
+        height: 100%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #doomCanvas {
+        display: block;
+
+        max-width: 100%;
+        max-height: 100%;
+
+        width: auto;
+        height: auto;
+
+        object-fit: contain;
+
+        background: #000;
+
+        image-rendering: pixelated;
+
+        box-shadow:
+          0 0 0 4px #2a1e12,
+          0 0 0 8px #1a120a;
+      }
+
+      /* ================= CONSOLE ================= */
+
+      .console-panel {
+        display: flex;
+        flex-direction: column;
+        background: #010101e6;
+        border-left: 3px solid #6a3e1a;
+        overflow: hidden;
+        max-height: 100%;
+        width: 30%;
+        /* IMPORTANTE */
+      }
+
+      .console-area {
+        overflow-y: auto;
+        overflow: hidden;
+        padding: 1rem;
+        background: #020202cc;
+        color: #8bc34a;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        border-bottom: 1px solid #3a281a;
+        text-shadow: 0 0 2px #1f3a0a;
+        word-break: break-word;
+      }
+
+      .console-area::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .console-area::-webkit-scrollbar-track {
+        background: #1f140c;
+      }
+
+      .console-area::-webkit-scrollbar-thumb {
+        background: #8b5a2b;
+        border-radius: 10px;
+      }
+
+      .weapon-art {
+        display: none;
+
+        width: 90%;
+        max-height: 180px;
+
+        margin: 12px auto;
+
+        object-fit: contain;
+
+        border: 2px solid #ff2a2a;
+        border-radius: 8px;
+
+        background: rgba(0, 0, 0, 0.7);
+
+        box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+      }
+
+      .ammo-bar-container {
+        display: none;
+        background: #1a1a1a;
+        padding: 8px;
+        border-radius: 4px;
+        border: 1px solid #b87c4f;
+        margin: 10px;
+      }
+      #ammoLabel {
+        text-shadow: 1px 1px 0 #000;
+      }
+
+      .console-actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        padding: 1rem;
+
+        background: #030302;
+
+        border-top: 1px solid #7a4a1e;
+
+        #resetBtn {
+          display: none;
+        }
+      }
+
+      button {
+        background: #2c1d12;
+        color: #ffbc6e;
+        border: 1px solid #b87a36;
+        padding: 10px 18px;
+        border-radius: 30px;
+        font-family: monospace;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+
+      button:hover {
+        background: #4d2f1c;
+        color: #ffd894;
+      }
+
+      button:active {
+        transform: translateY(2px);
+      }
+
+      /* ================= FX ================= */
+
+      @keyframes explode {
+        0% {
+          transform: scale(0);
+          opacity: 1;
+        }
+
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+
+      .explosion-effect {
+        position: absolute;
+
+        width: 60px;
+        height: 60px;
+
+        border-radius: 50%;
+
+        background: radial-gradient(circle, #ff6600, #ff3300, #ff0000);
+
+        pointer-events: none;
+
+        animation: explode 0.5s ease-out forwards;
+
+        z-index: 999;
+      }
+
+      /* ================= MOBILE ================= */
+
+      @media (max-width: 900px) {
+        .doomInterface {
+          flex-direction: column;
+        }
+
+        .console-panel {
+          min-width: unset;
+          height: 40%;
+        }
+
+        .game-area {
+          height: 60%;
+        }
+
+        .info-bar {
+          justify-content: center;
+        }
+
+        .console-area {
+          font-size: 0.72rem;
+        }
+      }
+
+      /* TELA DE GAME OVER ESTILO DOOM */
+      .gameover-screen {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        pointer-events: auto;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: overDoom 0.7s ease;
+      }
+
+      .gameover-screen.show {
+        display: flex;
+      }
+
+      .gameover-container {
+        width: 500px;
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-around;
+        padding: 10px;
+        gap: 20px;
+        /* TEXTURA DO PAINEL PRINCIPAL: Metal escovado simulando chapa pesada */
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.03) 0px,
+            rgba(255, 255, 255, 0.03) 2px,
+            transparent 2px,
+            transparent 4px
+          ),
+          linear-gradient(180deg, #3a3a3a 10%, #2b2b2b 100%);
+
+        /* BORDA RETRÔ: Simula o chanfrado de metal 3D dos anos 90 (Estilo Bevel) */
+        border: 4px solid #3a3a3a;
+        border-top-color: #737573; /* Luz vindo de cima */
+        border-left-color: #5a5c5a; /* Luz vindo da esquerda */
+        border-right-color: #1a1a1a; /* Sombra na direita */
+        border-bottom-color: #111111; /* Sombra embaixo */
+      }
+
+      .gameover-title-container {
+        background-color: #000;
+        height: 40%;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .gameover-title {
+        font-size: 4.5rem;
+        color: #8b0000;
+        letter-spacing: 8px;
+        text-align: center;
+        font-family: "AmazDoomR";
+        text-transform: uppercase;
+        font-weight: normal;
+
+        /* 1. Criando o gradiente vertical do Doom (Vermelho escuro embaixo -> Vermelho vivo no topo) */
+        background: linear-gradient(
+          180deg,
+          #ff0000 0%,
+          /* Vermelho puro e brilhante no topo */ #b00000 50%,
+          /* Tom médio */ #5a0000 100% /* Vermelho bem escuro/sangue na base */
+        );
+
+        /* 2. A mágica para aplicar o gradiente DENTRO do texto */
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+
+        /* 3. A sombra preta projetada (essencial para o visual retrô de 1993) */
+        /* Nota: Como usamos background-clip, precisamos usar filter para a sombra funcionar perfeitamente */
+        filter: drop-shadow(5px 5px 0px #000000);
+      }
+
+      .gameover-content {
+        background-color: #000;
+        height: 60%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+
+        button#resetBtn {
+          border: none;
+          border-radius: 0;
+          background:
+            repeating-linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.03) 0px,
+              rgba(255, 255, 255, 0.03) 2px,
+              transparent 2px,
+              transparent 4px
+            ),
+            linear-gradient(180deg, #3a3a3a 10%, #2b2b2b 100%);
+
+          span {
+            font-size: 1.4emm;
+            font-family: "Doom";
+            background: linear-gradient(180deg, #ff0000 50%, #fab122 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px #000000);
+            letter-spacing: 1.1px;
+          }
+        }
+
+        .gameover-content-info {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          font-family: "Doom";
+        }
+
+        h5 {
+          color: red;
+          font-size: 2em;
+          font-weight: 600;
+        }
+
+        h6 {
+          color: #b87a36;
+          font-size: 1.5em;
+        }
+      }
+
+      @keyframes overDoom {
+        0% {
+          transform: translateY(-100%);
+        }
+
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes shakeDoom {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        10% {
+          transform: translate(-10px, -5px);
+        }
+        20% {
+          transform: translate(8px, 4px);
+        }
+        30% {
+          transform: translate(-6px, 6px);
+        }
+        40% {
+          transform: translate(4px, -4px);
+        }
+        50% {
+          transform: translate(-3px, 3px);
+        }
+        60% {
+          transform: translate(2px, -2px);
+        }
+        70% {
+          transform: translate(-1px, 1px);
+        }
+      }
+
+      @keyframes spinSkull {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(10deg);
+        }
+        75% {
+          transform: rotate(-10deg);
+        }
+      }
+
+      .blood-drip {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          180deg,
+          transparent,
+          transparent 90%,
+          rgba(139, 0, 0, 0.3) 90%,
+          rgba(139, 0, 0, 0.5) 95%
+        );
+        animation: drip 2s linear infinite;
+      }
+
+      @keyframes drip {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 0 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="damage-overlay" id="damageOverlay">
+      <div class="screen-blood"></div>
+      <div class="blood-splatter"></div>
+    </div>
+    <div class="container">
+      <div class="intro-character-container" id="introCharacterContainer">
+        <div class="character-content" id="characterContent">
+          <div class="character-image-container">
+            <img src="./img/doom-guy.png" alt="" />
+          </div>
+          <div class="character-container-text">
+            <div class="character-content-text">
+              <p><span>NOME:</span> DOOMGUY</p>
+              <p><span>RANK:</span> FUZILEIRO ESPACIAL</p>
+              <p>
+                <span>HABILIDADES:</span> CORRE RAPIDO, RECARGA RAPIDA,
+                RESISTENTE A DANOS DE EXPLOSÃO.
+              </p>
+              <p>
+                <span>RESUMO:</span>
+                O ÚLTIMO SOBREVIVENTE DA UNIDADE DA UAC EM MARTE. MOTIVADO PELA
+                VINGANÇA E PELO DEVER, ELE ENFRENTA AS HORDAS DO INFERNO
+                SOZINHO.
+              </p>
+            </div>
+            <p>Aperte [Enter] para prosseguir</p>
+          </div>
+        </div>
+      </div>
+      <div class="doom-title">
+        <img src="./img/doom-titulo.png" alt="" />
+      </div>
+      <div class="game-container">
+        <div class="doom-panel">
+          <div class="info-bar">
+            <div class="stat">
+              <i class="fa-solid fa-skull icon"></i> VIDA:
+              <span id="vidaVal">100</span>%
+            </div>
+            <div class="stat">
+              <i class="fa-solid fa-gun icon"></i> SHOTGUN:
+              <span id="municaoVal">20</span>
+            </div>
+            <div class="stat">
+              <i class="fa-solid fa-star icon"></i> SCORE:
+              <span id="pontuacaoVal">0</span>
+            </div>
+            <div class="stat">ALVOS: <span id="inimigosRest">6</span></div>
+            <div class="controls-tip">
+              <i class="fa-solid fa-gamepad icon"></i> WASD mover | [F] ATIRAR |
+              [Q] SAIR
+            </div>
+          </div>
+          <div class="doomInterface">
+            <!-- COLUNA ESQUERDA: JOGO (canvas) -->
+            <div class="game-area">
+              <div class="canvas-wrapper">
+                <canvas id="doomCanvas" width="600" height="450"></canvas>
+              </div>
+              <div class="doom-face-player" id="doomFacePlayer">
+                <img src="./img/doom-face-player.jpg" alt="" />
+              </div>
+            </div>
+
+            <!-- COLUNA DIREITA: CONSOLE + WEAPON ART + AÇÕES -->
+            <div class="console-panel">
+              <!-- Adicione um elemento para mostrar a arma atual -->
+              <span
+                id="armaAtual"
+                style="color: #ffaa00; margin-left: 20px; display: none"
+                >Super Shotgun</span
+              >
+              <!-- Área de log / mensagens (id mantido para JS) -->
+              <div class="console-area" id="logArea"></div>
+
+              <!-- Painel de arte da arma (dynamic, mesmo id usado no script original) -->
+              <img
+                id="weaponArtPanel"
+                class="weapon-art"
+                src=""
+                alt="weapon visual"
+              />
+              <div
+                class="ammo-bar-container"
+                id="ammoBarContainer"
+                style="margin-top: 10px; text-align: center"
+              >
+                <div
+                  style="
+                    font-family: monospace;
+                    font-size: 12px;
+                    color: #ccc;
+                    margin-bottom: 4px;
+                  "
+                  id="ammoLabel"
+                >
+                  Super Shotgun: 12/12
+                </div>
+                <div
+                  style="
+                    width: 100%;
+                    background-color: #333;
+                    height: 12px;
+                    border-radius: 2px;
+                    overflow: hidden;
+                  "
+                >
+                  <div
+                    id="ammoBarFill"
+                    style="
+                      width: 100%;
+                      height: 100%;
+                      background-color: #0f0;
+                      transition: width 0.1s;
+                    "
+                  ></div>
+                </div>
+              </div>
+
+              <!-- rodapé com botão restart e status BFG -->
+              <div class="console-actions">
+                <button class="btn-play" id="playBtn">Começar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="gameover-screen" id="gameoverScreen">
+      <div class="gameover-container">
+        <div class="gameover-title-container">
+          <h2 class="gameover-title">GAME OVER</h2>
+        </div>
+        <div class="gameover-content">
+          <div class="gameover-content-info">
+            <h5>Score: <span id="score-value">0</span></h5>
+            <h6>Alvos: <span id="alvos-value">0</span></h6>
+          </div>
+          <button id="resetBtn"><span>RENASCER</span></button>
+        </div>
+      </div>
+    </div>
+    <!-- TELA DE GAME OVER -->
+
+    <script>
+      // ==============================  ESTRUTURA DO JOGO  =================================
+      // Mapa 20x15 (X horizontal, Y vertical)
+      let mapY = 15;
+      let mapX = 20;
+      let mapa = Array(mapX + 1)
+        .fill()
+        .map(() => Array(mapY + 1).fill(0));
+
+      // Status Marine
+      let jogadorX = 10,
+        jogadorY = 8;
+      let vida = 100,
+        pontuacao = 0;
+
+      // Horda demoniaca (6 inimigos)
+      let inimigoX = new Array(7);
+      let inimigoY = new Array(7);
+      let inimigoVivo = new Array(7);
+      let contadorInimigos = 6;
+
+      let jogoAtivo = true;
+
+      // Elementos DOM
+      const canvas = document.getElementById("doomCanvas");
+      const doomFacePlayer = document.getElementById("doomFacePlayer")
+      const ctx = canvas.getContext("2d");
+      const vidaSpan = document.getElementById("vidaVal");
+      const municaoSpan = document.getElementById("municaoVal");
+      const pontuacaoSpan = document.getElementById("pontuacaoVal");
+      const inimigosSpan = document.getElementById("inimigosRest");
+      const logArea = document.getElementById("logArea");
+      const weaponArtImg = document.getElementById("weaponArtPanel");
+      const resetBtn = document.getElementById("resetBtn");
+      const gameoverScreen = document.getElementById("gameoverScreen");
+      const playGameBtn = document.getElementById("playBtn");
+      const introCharacterContainer = document.getElementById(
+        "introCharacterContainer",
+      );
+      const scoreValue = document.getElementById("score-value");
+      const alvosValue = document.getElementById("alvos-value");
+      const armaAtualSpan = document.getElementById("armaAtual");
+
+      // celulas de desenho (30x30)
+      const CELL_W = 30;
+      const CELL_H = 30;
+      let canvaW = canvas.width;
+      let canvaH = canvas.height;
+
+      // Arte das armas (imagens)
+      const armasArt = {
+        1: "./img/SuperShotgun.png",
+        2: "./img/Chainsaw.png",
+        3: "./img/PlasmaRifle.png",
+        4: "./img/RPG-7.png",
+        5: "./img/BFG-9000.png",
+      };
+
+      // ========== SISTEMA DE ARMAS ==========
+      const ARMAS = {
+        1: {
+          nome: "Super Shotgun",
+          municaoMax: 12,
+          municaoAtual: 12,
+          dano: 80,
+          penetracao: false,
+          area: 0,
+          velocidadeTiro: 800,
+        },
+        2: {
+          nome: "Chainsaw",
+          municaoMax: -1,
+          municaoAtual: -1,
+          dano: 40,
+          penetracao: false,
+          area: 0,
+          velocidadeTiro: 200,
+        },
+        3: {
+          nome: "Plasma Rifle",
+          municaoMax: 50,
+          municaoAtual: 50,
+          dano: 30,
+          penetracao: true,
+          area: 0,
+          velocidadeTiro: 150,
+        },
+        4: {
+          nome: "RPG-7",
+          municaoMax: 4,
+          municaoAtual: 4,
+          dano: 150,
+          penetracao: false,
+          area: 2,
+          velocidadeTiro: 1200,
+        },
+        5: {
+          nome: "BFG-9000",
+          municaoMax: 2,
+          municaoAtual: 2,
+          dano: 500,
+          penetracao: false,
+          area: 4,
+          velocidadeTiro: 2000,
+        },
+      };
+
+      let armaEquipada = 1;
+      let ultimoTiro = 0;
+      let direcaoAtual = "w"; // direcao padrao (cima)
+
+      // Controle para nao travar movimentos (modo sequencial removido)
+      let esperandoInput = false;
+
+      // Imagens
+      const imagens = {};
+      const arquivos = {
+        marine: "./img/doom-avatar.jpg",
+        demon: "./img/enemy.png",
+      };
+      let imagensCarregadas = 0;
+      const totalImagens = Object.keys(arquivos).length;
+
+      // ========== FUNCOES AUXILIARES ==========
+      function addLog(msg) {
+        const p = document.createElement("div");
+        p.innerHTML = "> " + msg;
+        logArea.appendChild(p);
+        while (logArea.children.length > 6)
+          logArea.removeChild(logArea.firstChild);
+        logArea.scrollTop = logArea.scrollHeight;
+      }
+
+      function exibirArteArma(armaNum) {
+        if (armasArt[armaNum]) {
+          weaponArtImg.src = armasArt[armaNum];
+          weaponArtImg.style.display = "block";
+        } else {
+          weaponArtImg.style.display = "none";
+        }
+      }
+
+      function atualizarInterfaceArmas() {
+        const arma = ARMAS[armaEquipada];
+        // texto da municao no topo
+        const textoMunicao =
+          arma.municaoMax === -1
+            ? "∞"
+            : arma.municaoAtual + "/" + arma.municaoMax;
+        municaoSpan.innerText = textoMunicao;
+        if (arma.municaoMax !== -1) {
+          let percent = arma.municaoAtual / arma.municaoMax;
+          if (percent <= 0.2) municaoSpan.style.color = "#ff0000";
+          else if (percent <= 0.5) municaoSpan.style.color = "#ffaa00";
+          else municaoSpan.style.color = "#00ff00";
+        } else {
+          municaoSpan.style.color = "#00ff00";
+        }
+        // nome da arma atual
+        armaAtualSpan.innerText = arma.nome;
+        atualizarBarraMunicaoHTML();
+      }
+
+      function recarregarMunicao(armaId, quantidade) {
+        const arma = ARMAS[armaId];
+        if (!arma || arma.municaoMax === -1) return;
+        let antes = arma.municaoAtual;
+        arma.municaoAtual = Math.min(
+          arma.municaoMax,
+          arma.municaoAtual + quantidade,
+        );
+        let ganho = arma.municaoAtual - antes;
+        if (ganho > 0) addLog("+" + ganho + " " + arma.nome + " municao");
+        atualizarBarraMunicaoHTML();
+        atualizarInterfaceArmas();
+      }
+
+      function atualizarUI() {
+        vidaSpan.innerText = vida;
+        pontuacaoSpan.innerText = pontuacao;
+        inimigosSpan.innerText = contadorInimigos;
+        if (vida <= 30 && vida > 0) {
+          vidaSpan.style.animation = "pulseRed 0.5s ease-in-out infinite";
+        } else {
+          vidaSpan.style.animation = "";
+        }
+      }
+
+      function aplicarEfeitoDano() {
+        const damageOverlay = document.getElementById("damageOverlay");
+        if (damageOverlay) {
+          damageOverlay.classList.add("active");
+          setTimeout(() => damageOverlay.classList.remove("active"), 300);
+        }
+        document.body.classList.add("shake-active");
+        setTimeout(() => document.body.classList.remove("shake-active"), 300);
+        const container = document.querySelector(".game-container");
+        if (container) {
+          for (let i = 0; i < 10; i++) {
+            const p = document.createElement("div");
+            p.style.position = "absolute";
+            p.style.width = Math.random() * 8 + 4 + "px";
+            p.style.height = Math.random() * 8 + 4 + "px";
+            p.style.backgroundColor = "rgba(139,0,0,0.7)";
+            p.style.borderRadius = "50%";
+            p.style.left = Math.random() * 100 + "%";
+            p.style.top = Math.random() * 100 + "%";
+            p.style.pointerEvents = "none";
+            p.style.zIndex = "1001";
+            p.style.animation = "floatBlood 0.5s ease-out forwards";
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 500);
+          }
+        }
+      }
+
+      let ultimoDanoInimigo = 0;
+      const COOLDOWN_DANO = 1000;
+      function aplicarDanoInimigo() {
+        const agora = Date.now();
+        if (agora - ultimoDanoInimigo >= COOLDOWN_DANO) {
+          vida -= 20;
+          ultimoDanoInimigo = agora;
+          aplicarEfeitoDano();
+          return true;
+        }
+        return false;
+      }
+
+      // ========== FUNCOES DE TIRO ==========
+      function tiroNormal(direcao) {
+        let tiroX = jogadorX,
+          tiroY = jogadorY;
+        let dir = direcao.toLowerCase();
+        let acertou = false;
+        const arma = ARMAS[armaEquipada];
+        while (
+          tiroX > 1 &&
+          tiroX < mapX &&
+          tiroY > 1 &&
+          tiroY < mapY &&
+          !acertou
+        ) {
+          if (dir === "w") tiroY--;
+          else if (dir === "s") tiroY++;
+          else if (dir === "a") tiroX--;
+          else if (dir === "d") tiroX++;
+          if (mapa[tiroX][tiroY] === 1) {
+            addLog("Tiro acertou uma parede");
+            break;
+          }
+          if (mapa[tiroX][tiroY] === 3) {
+            for (let i = 1; i <= 6; i++) {
+              if (
+                inimigoVivo[i] &&
+                inimigoX[i] === tiroX &&
+                inimigoY[i] === tiroY
+              ) {
+                inimigoVivo[i] = false;
+                contadorInimigos--;
+                pontuacao += 100;
+                if (Math.random() < 0.4) recarregarMunicao(armaEquipada, 2);
+                else if (Math.random() < 0.2 && vida < 100)
+                  vida = Math.min(100, vida + 25);
+                mapa[tiroX][tiroY] = 0;
+                addLog("Monstro morto! +100 pontos");
+                atualizarUI();
+                acertou = true;
+                break;
+              }
+            }
+            break;
+          }
+        }
+        moverDemonios();
+        desenharMapa();
+        if (contadorInimigos === 0) finalizarJogo(true);
+        if (vida <= 0) finalizarJogo(false);
+      }
+
+      function tiroPenetrante(direcao) {
+        let tiroX = jogadorX,
+          tiroY = jogadorY;
+        let dir = direcao.toLowerCase();
+        let mortos = 0;
+        while (tiroX > 1 && tiroX < mapX && tiroY > 1 && tiroY < mapY) {
+          if (dir === "w") tiroY--;
+          else if (dir === "s") tiroY++;
+          else if (dir === "a") tiroX--;
+          else if (dir === "d") tiroX++;
+          if (mapa[tiroX][tiroY] === 1) break;
+          if (mapa[tiroX][tiroY] === 3) {
+            for (let i = 1; i <= 6; i++) {
+              if (
+                inimigoVivo[i] &&
+                inimigoX[i] === tiroX &&
+                inimigoY[i] === tiroY
+              ) {
+                inimigoVivo[i] = false;
+                contadorInimigos--;
+                pontuacao += 100;
+                mortos++;
+                mapa[tiroX][tiroY] = 0;
+                break;
+              }
+            }
+          }
+        }
+        if (mortos > 0) addLog("Plasma atravessou! " + mortos + " morto(s)");
+        moverDemonios();
+        desenharMapa();
+        atualizarUI();
+        if (contadorInimigos === 0) finalizarJogo(true);
+        if (vida <= 0) finalizarJogo(false);
+      }
+
+      function tiroEmArea(direcao) {
+        let tiroX = jogadorX,
+          tiroY = jogadorY;
+        let dir = direcao.toLowerCase();
+        const arma = ARMAS[armaEquipada];
+        while (tiroX > 1 && tiroX < mapX && tiroY > 1 && tiroY < mapY) {
+          if (dir === "w") tiroY--;
+          else if (dir === "s") tiroY++;
+          else if (dir === "a") tiroX--;
+          else if (dir === "d") tiroX++;
+          if (mapa[tiroX][tiroY] === 1 || mapa[tiroX][tiroY] === 3) break;
+        }
+        // efeito explosao
+        let frames = 0;
+        const anim = setInterval(() => {
+          if (!jogoAtivo || frames >= 8) {
+            clearInterval(anim);
+            desenharMapa();
+            return;
+          }
+          const px = (tiroX - 1) * CELL_W;
+          const py = (tiroY - 1) * CELL_H;
+          ctx.save();
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = "orange";
+          const intensidade = frames / 8;
+          const raio = CELL_W * (0.5 + intensidade * 2);
+          ctx.beginPath();
+          ctx.arc(px + CELL_W / 2, py + CELL_H / 2, raio, 0, Math.PI * 2);
+          ctx.fillStyle =
+            "rgba(255," +
+            (100 - frames * 20) +
+            ",0," +
+            (0.8 - intensidade) +
+            ")";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(px + CELL_W / 2, py + CELL_H / 2, raio * 0.6, 0, Math.PI * 2);
+          ctx.fillStyle =
+            "rgba(255,255," +
+            (100 - frames * mapX) +
+            "," +
+            (0.9 - intensidade) +
+            ")";
+          ctx.fill();
+          ctx.restore();
+          frames++;
+        }, 50);
+        // dano area
+        let mortos = 0;
+        for (let i = 1; i <= 6; i++) {
+          if (!inimigoVivo[i]) continue;
+          let dist =
+            Math.abs(inimigoX[i] - tiroX) + Math.abs(inimigoY[i] - tiroY);
+          if (dist <= arma.area) {
+            inimigoVivo[i] = false;
+            contadorInimigos--;
+            pontuacao += 100;
+            mortos++;
+            mapa[inimigoX[i]][inimigoY[i]] = 0;
+          }
+        }
+        if (arma.nome === "RPG-7") {
+          for (let dx = -arma.area; dx <= arma.area; dx++) {
+            for (let dy = -arma.area; dy <= arma.area; dy++) {
+              let x = tiroX + dx,
+                y = tiroY + dy;
+              if (
+                x >= 1 &&
+                x <= mapX &&
+                y >= 1 &&
+                y <= mapY &&
+                mapa[x][y] === 1
+              ) {
+                mapa[x][y] = 0;
+              }
+            }
+          }
+        }
+        addLog("Explosao! " + mortos + " inimigo(s) morto(s)");
+        moverDemonios();
+        desenharMapa();
+        atualizarUI();
+        if (contadorInimigos === 0) finalizarJogo(true);
+        if (vida <= 0) finalizarJogo(false);
+      }
+
+      function atirar() {
+        if (!jogoAtivo) return false;
+        const agora = Date.now();
+        const arma = ARMAS[armaEquipada];
+        if (agora - ultimoTiro < arma.velocidadeTiro) {
+          addLog(
+            "Aguarde " +
+              ((arma.velocidadeTiro - (agora - ultimoTiro)) / 1000).toFixed(1) +
+              "s",
+          );
+          return false;
+        }
+        if (arma.municaoMax !== -1 && arma.municaoAtual <= 0) {
+          addLog(arma.nome + " sem municao! Troque de arma (1-5).");
+          return false;
+        }
+        if (arma.municaoMax !== -1) arma.municaoAtual--;
+        ultimoTiro = agora;
+        addLog(
+          "Atirando com " +
+            arma.nome +
+            " (dano " +
+            arma.dano +
+            ") direcao " +
+            direcaoAtual.toUpperCase(),
+        );
+        if (arma.area > 0) tiroEmArea(direcaoAtual);
+        else if (arma.penetracao) tiroPenetrante(direcaoAtual);
+        else tiroNormal(direcaoAtual);
+        atualizarInterfaceArmas();
+        return true;
+      }
+
+      function trocarArma(armaId) {
+        if (!ARMAS[armaId]) {
+          addLog("Arma " + armaId + " nao existe");
+          return false;
+        }
+        if (
+          ARMAS[armaId].municaoMax !== -1 &&
+          ARMAS[armaId].municaoAtual <= 0
+        ) {
+          addLog("Sem municao para " + ARMAS[armaId].nome);
+          return false;
+        }
+        let nomeAntiga = ARMAS[armaEquipada].nome;
+        armaEquipada = armaId;
+        addLog("Troca de arma: " + nomeAntiga + " -> " + ARMAS[armaId].nome);
+        atualizarBarraMunicaoHTML();
+        let munStr =
+          ARMAS[armaId].municaoMax === -1
+            ? "infinita"
+            : ARMAS[armaId].municaoAtual + "/" + ARMAS[armaId].municaoMax;
+        addLog("Municao: " + munStr);
+        exibirArteArma(armaId);
+        atualizarInterfaceArmas();
+        return true;
+      }
+
+      // ========== MOVIMENTACAO E IA ==========
+      function moverJogador(dx, dy) {
+        if (!jogoAtivo || esperandoInput) return false;
+        let novoX = jogadorX + dx;
+        let novoY = jogadorY + dy;
+        if (
+          novoX >= 1 &&
+          novoX <= mapX &&
+          novoY >= 1 &&
+          novoY <= mapY &&
+          mapa[novoX][novoY] === 0
+        ) {
+          mapa[jogadorX][jogadorY] = 0;
+          jogadorX = novoX;
+          jogadorY = novoY;
+          mapa[jogadorX][jogadorY] = 2;
+          desenharMapa();
+          moverDemonios();
+          if (vida <= 0) finalizarJogo(false);
+          else if (contadorInimigos === 0) finalizarJogo(true);
+          return true;
+        } else if (mapa[novoX][novoY] === 3) {
+          addLog("Caminho bloqueado por um demonio! Atire nele primeiro.");
+        }
+        return false;
+      }
+
+      function moverDemonios() {
+        if (!jogoAtivo) return;
+        for (let i = 1; i <= 6; i++) {
+          if (!inimigoVivo[i]) continue;
+          let dx = 0,
+            dy = 0;
+          if (jogadorX > inimigoX[i]) dx = 1;
+          else if (jogadorX < inimigoX[i]) dx = -1;
+          if (jogadorY > inimigoY[i]) dy = 1;
+          else if (jogadorY < inimigoY[i]) dy = -1;
+          let randDir = Math.floor(Math.random() * 2);
+          let proxX = inimigoX[i],
+            proxY = inimigoY[i];
+          if (randDir === 0) {
+            proxX = inimigoX[i] + dx;
+            proxY = inimigoY[i];
+          } else {
+            proxX = inimigoX[i];
+            proxY = inimigoY[i] + dy;
+          }
+          if (proxX >= 1 && proxX <= mapX && proxY >= 1 && proxY <= mapY) {
+            if (proxX === jogadorX && proxY === jogadorY) {
+              if (aplicarDanoInimigo()) {
+                addLog("Demonio te acertou! Vida: " + vida);
+                atualizarUI();
+                if (vida <= 0) finalizarJogo(false);
+              } else {
+                addLog("Voce esta invulneravel temporariamente");
+              }
+              continue;
+            }
+            if (mapa[proxX][proxY] === 0) {
+              mapa[inimigoX[i]][inimigoY[i]] = 0;
+              inimigoX[i] = proxX;
+              inimigoY[i] = proxY;
+              mapa[inimigoX[i]][inimigoY[i]] = 3;
+            }
+          }
+        }
+        desenharMapa();
+      }
+
+      // ========== DESENHO ==========
+      function atualizarBarraMunicaoHTML() {
+        const arma = ARMAS[armaEquipada];
+        const label = document.getElementById("ammoLabel");
+        const bar = document.getElementById("ammoBarContainer")
+        const fill = document.getElementById("ammoBarFill");
+        if (!label || !fill) return;
+
+        bar.style.display = "flex"
+        if (arma.municaoMax === -1) {
+          label.innerText = arma.nome + ": INFINITA";
+          fill.style.width = "100%";
+          fill.style.backgroundColor = "#0f0";
+        } else {
+          label.innerText =
+            arma.nome + ": " + arma.municaoAtual + "/" + arma.municaoMax;
+          const percent = arma.municaoAtual / arma.municaoMax;
+          fill.style.width = percent * 100 + "%";
+          fill.style.backgroundColor =
+            percent > 0.5 ? "#0f0" : percent > 0.2 ? "#ff0" : "#f00";
+        }
+      }
+
+      function desenharIndicadorDirecao() {
+        // desenha uma pequena seta no centro do canvas indicando a direcao do tiro
+        const cx = canvaW - 40;
+        const cy = 40;
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ffaa00";
+        ctx.font = "bold 24px monospace";
+        let seta = "";
+        switch (direcaoAtual) {
+          case "w":
+            seta = "\u2191";
+            break;
+          case "s":
+            seta = "\u2193";
+            break;
+          case "a":
+            seta = "\u2190";
+            break;
+          case "d":
+            seta = "\u2192";
+            break;
+          default:
+            seta = "?";
+        }
+        ctx.fillText(seta, cx, cy);
+        ctx.fillStyle = "#aaa";
+        ctx.font = "10px monospace";
+        ctx.fillText("MIRA", cx - 10, cy + 10);
+        ctx.restore();
+      }
+
+      function desenharMapa() {
+        if (!jogoAtivo) return;
+        ctx.clearRect(0, 0, canvaW, canvaH);
+        for (let y = 1; y <= mapY; y++) {
+          for (let x = 1; x <= mapX; x++) {
+            let tile = mapa[x][y];
+            let px = (x - 1) * CELL_W;
+            let py = (y - 1) * CELL_H;
+            if (tile === 1) {
+              ctx.fillStyle = "#3c2a23";
+              ctx.fillRect(px, py, CELL_W - 1, CELL_H - 1);
+              ctx.fillStyle = "#5e3e2c";
+              ctx.fillRect(px + 2, py + 2, CELL_W - 5, CELL_H - 5);
+              ctx.fillStyle = "#1f140e";
+              ctx.fillRect(px + 4, py + 4, CELL_W - 9, CELL_H - 9);
+            } else if (tile === 2) {
+              if (imagens.marine)
+                ctx.drawImage(
+                  imagens.marine,
+                  px + 1,
+                  py + 1,
+                  CELL_W + 5,
+                  CELL_H + 5,
+                );
+            } else if (tile === 3) {
+              if (imagens.demon)
+                ctx.drawImage(
+                  imagens.demon,
+                  px + 1,
+                  py + 1,
+                  CELL_W + 5,
+                  CELL_H + 5,
+                );
+            } else {
+              ctx.fillStyle = "#120e0a";
+              ctx.fillRect(px, py, CELL_W - 1, CELL_H - 1);
+              ctx.fillStyle = "#2f2a1f";
+              ctx.fillRect(px + 1, py + 1, CELL_W - 3, CELL_H - 3);
+            }
+          }
+        }
+        // elementos da interface sobre o canvas
+        desenharIndicadorDirecao();
+        ctx.strokeStyle = "#b87c4f";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(0, 0, canvaW, canvaH);
+      }
+
+      // ========== FIM DE JOGO ==========
+      function finalizarJogo(vitoria) {
+        if (!jogoAtivo) return;
+        resetBtn.style.display = "flex";
+        jogoAtivo = false;
+        esperandoInput = true;
+        if (vida <= 0) {
+          addLog("GAME OVER! Sua alma pertence ao inferno.");
+          addLog("SCORE FINAL: " + pontuacao);
+          mostrarTelaGameOver();
+        } else if (vitoria || contadorInimigos === 0) {
+          addLog("GRANDE VITORIA, MARINE! A BASE ESTA SEGURA.");
+          addLog("SCORE FINAL: " + pontuacao);
+        }
+        desenharMapa();
+        addLog("Pressione RENASCER para uma nova batalha.");
+      }
+
+      function mostrarTelaGameOver() {
+        gameoverScreen.classList.add("show");
+        alvosValue.innerText = inimigosSpan.innerText;
+        let i = 0;
+        function updateScore() {
+          if (i <= pontuacao) {
+            scoreValue.innerText = i;
+            i++;
+            setTimeout(updateScore, 50);
+          }
+        }
+        updateScore();
+      }
+
+      // ========== INICIALIZACAO ==========
+      function inicializarJogo() {
+        introCharacterContainer.style.display = "none";
+        playGameBtn.style.display = "none";
+        vida = 100;
+        pontuacao = 0;
+        contadorInimigos = 6;
+        jogoAtivo = true;
+        esperandoInput = false;
+        // reset armas
+        for (let id in ARMAS) {
+          if (ARMAS[id].municaoMax !== -1) {
+            ARMAS[id].municaoAtual = ARMAS[id].municaoMax;
+          }
+        }
+        doomFacePlayer.style.display = "flex"
+        atualizarBarraMunicaoHTML();
+        armaEquipada = 1;
+        ultimoTiro = 0;
+        direcaoAtual = "w";
+        exibirArteArma(1);
+        atualizarInterfaceArmas();
+        // limpar mapa
+        for (let x = 1; x <= mapX; x++) {
+          for (let y = 1; y <= mapY; y++) {
+            mapa[x][y] = 0;
+          }
+        }
+        // paredes bordas
+        for (let x = 1; x <= mapX; x++) {
+          mapa[x][1] = 1;
+          mapa[x][mapY] = 1;
+        }
+        for (let y = 1; y <= mapY; y++) {
+          mapa[1][y] = 1;
+          mapa[mapX][y] = 1;
+        }
+        // obstaculos internos
+        mapa[5][5] = 1;
+        mapa[5][6] = 1;
+        mapa[15][10] = 1;
+        mapa[15][11] = 1;
+        // jogador
+        jogadorX = 10;
+        jogadorY = 8;
+        mapa[jogadorX][jogadorY] = 2;
+        // inimigos
+        const posInimigos = [
+          { x: 3, y: 3 },
+          { x: 17, y: 3 },
+          { x: 3, y: 12 },
+          { x: 17, y: 12 },
+          { x: 10, y: 3 },
+          { x: 10, y: 13 },
+        ];
+        for (let i = 1; i <= 6; i++) {
+          inimigoVivo[i] = true;
+          inimigoX[i] = posInimigos[i - 1].x;
+          inimigoY[i] = posInimigos[i - 1].y;
+          mapa[inimigoX[i]][inimigoY[i]] = 3;
+        }
+        atualizarUI();
+        desenharMapa();
+      }
+
+      function loadImages() {
+        for (let chave in arquivos) {
+          imagens[chave] = new Image();
+          imagens[chave].src = arquivos[chave];
+          imagens[chave].onload = () => {
+            imagensCarregadas++;
+            if (imagensCarregadas === totalImagens) inicializarJogo();
+          };
+        }
+      }
+
+      // ========== EVENTOS ==========
+      function handleKeyDown(e) {
+        const key = e.key;
+        const teclasBloqueio = [
+          "w",
+          "W",
+          "s",
+          "S",
+          "a",
+          "A",
+          "d",
+          "D",
+          "f",
+          "F",
+          "q",
+          "Q",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "r",
+          "R",
+          "Escape",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ];
+        if (teclasBloqueio.includes(key)) e.preventDefault();
+
+        if (!jogoAtivo) {
+          if (key === "r" || key === "R") {
+            inicializarJogo();
+            jogoAtivo = true;
+            esperandoInput = false;
+            addLog("Renascido! O inferno treme novamente.");
+            desenharMapa();
+          }
+          return;
+        }
+
+        // trocar arma (1-5)
+        if (key >= "1" && key <= "5") {
+          trocarArma(parseInt(key));
+          return;
+        }
+
+        // atirar (F)
+        if (key === "f" || key === "F") {
+          atirar();
+          return;
+        }
+
+        // movimento WASD (altera direcao e move)
+        let moved = false;
+        switch (key) {
+          case "w":
+          case "W":
+            direcaoAtual = "w";
+            moved = moverJogador(0, -1);
+            break;
+          case "s":
+          case "S":
+            direcaoAtual = "s";
+            moved = moverJogador(0, 1);
+            break;
+          case "a":
+          case "A":
+            direcaoAtual = "a";
+            moved = moverJogador(-1, 0);
+            break;
+          case "d":
+          case "D":
+            direcaoAtual = "d";
+            moved = moverJogador(1, 0);
+            break;
+          case "ArrowUp":
+            direcaoAtual = "w";
+            break; // muda mira sem mover
+          case "ArrowDown":
+            direcaoAtual = "s";
+            break;
+          case "ArrowLeft":
+            direcaoAtual = "a";
+            break;
+          case "ArrowRight":
+            direcaoAtual = "d";
+            break;
+          case "q":
+          case "Q":
+            finalizarJogo(false);
+            break;
+        }
+        if (moved) {
+          atualizarUI();
+          desenharMapa();
+          if (vida <= 0) finalizarJogo(false);
+          if (contadorInimigos === 0) finalizarJogo(true);
+        } else if (key.startsWith("Arrow")) {
+          // apenas redesenha para atualizar a seta
+          desenharMapa();
+        }
+      }
+
+      resetBtn.addEventListener("click", () => {
+        gameoverScreen.classList.remove("show");
+        inicializarJogo();
+        jogoAtivo = true;
+        esperandoInput = false;
+        desenharMapa();
+      });
+
+      playGameBtn.addEventListener("click", () => {
+        introCharacterContainer.style.display = "flex";
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Enter" &&
+          introCharacterContainer.style.display === "flex"
+        ) {
+          canvas.style.display = "block";
+          const wrapper = document.querySelector(".canvas-wrapper");
+          if (wrapper) wrapper.style.display = "flex";
+          const btnPlay = document.querySelector(".btn-play");
+          if (btnPlay) btnPlay.style.display = "none";
+          loadImages();
+          armaAtualSpan.style.display = "flex"
+        }
+      });
+
+      window.addEventListener("keydown", handleKeyDown);
+
+      // estilos dinamicos (keyframes)
+      const styleSheet = document.createElement("style");
+      styleSheet.textContent = `
+  @keyframes damageNumber {
+    0% { transform: scale(1); color: #f0e6a0; }
+    50% { transform: scale(1.3); color: #ff0000; text-shadow: 0 0 5px rgba(255,0,0,0.8); }
+    100% { transform: scale(1); color: #f0e6a0; }
+  }
+  @keyframes pulseRed {
+    0%,100% { color: #f0e6a0; text-shadow: 0 0 0px rgba(255,0,0,0); }
+    50% { color: #ff0000; text-shadow: 0 0 10px rgba(255,0,0,0.8); }
+  }
+  @keyframes floatBlood {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(50px,-50px) scale(0); opacity: 0; }
+  }
+  .shake-active {
+    animation: shake 0.2s ease-in-out 0s 2;
+  }
+  @keyframes shake {
+    0% { transform: translate(1px,1px); }
+    25% { transform: translate(-1px,-1px); }
+    50% { transform: translate(1px,-1px); }
+    75% { transform: translate(-1px,1px); }
+    100% { transform: translate(0,0); }
+  }
+`;
+      document.head.appendChild(styleSheet);
+    </script>
+  </body>
+</html>
