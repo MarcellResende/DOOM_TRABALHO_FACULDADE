@@ -55,6 +55,17 @@ def _barra(atual, maximo, largura=10, simbolo="#"):
     return "[" + (simbolo * cheio) + ("." * (largura - cheio)) + "]"
 
 
+def _texto_saida(st):
+    if st.saida_liberada():
+        return "LIBERADA"
+    motivo = st.motivo_saida_bloqueada()
+    if motivo == "chave":
+        return "CHAVE"
+    if motivo == "boss":
+        return "BOSS"
+    return "BLOQUEADA"
+
+
 def _linha_hud(st):
     arma = st.arma_atual()
     ammo = st.ammo_arma()
@@ -168,7 +179,7 @@ def _desenhar_2d(st):
         inimigos_vivos = st.inimigos_vivos()
         info = "Inimigos restantes: {}   Saida: {}".format(
             inimigos_vivos,
-            "LIBERADA" if st.saida_liberada() else "BLOQUEADA",
+            _texto_saida(st),
         )
         linhas.append(paint(info, cor_hud))
     if st.derrota:

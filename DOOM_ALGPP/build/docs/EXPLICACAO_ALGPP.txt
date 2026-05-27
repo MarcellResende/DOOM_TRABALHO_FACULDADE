@@ -1,0 +1,57 @@
+DoomALG++ - Explicacao tecnica
+==============================
+
+O DoomALG++ eh uma versao adicional. A versao oficial do trabalho
+continua sendo DOOM_ALG/doom.alg no VisuALG.
+
+Os dados do jogo ficam em scripts/*.algpp. O runtime Python faz:
+
+1. Parser dos arquivos .algpp.
+2. Interpretacao para GameState.
+3. Gameplay: movimento, tiro, chaves, itens e armas.
+4. IA de inimigos e boss com dados dos scripts.
+5. Renderizacao em terminal por raycasting 2.5D.
+
+
+Campanha e balanceamento
+------------------------
+
+A campanha tem 5 fases curtas: Corredor Inicial, Arsenal Esquecido,
+Camara dos Pilares, Labirinto de Aco e Nucleo Final.
+
+A PP10.5 ajustou a campanha para apresentacao:
+
+- primeiro GRUNT afastado do spawn;
+- modo demo com 240 de vida, mais municao e mira mais tolerante;
+- dano/cadencia de inimigos fortes e boss suavizados;
+- municao das armas aumentada;
+- saidas bloqueadas por chave ou boss seguram o jogador e mostram
+  mensagem curta.
+
+A PP10.6 reforca a apresentacao visual:
+
+- resolucao textual padrao de 160x45 com fallback para terminais
+  menores;
+- raycasting com parede mais limpa, profundidade por distancia,
+  chao discreto e teto menos poluido;
+- sprites de armas em primeira pessoa com estados normal, tiro,
+  reload e sem municao;
+- sprites de itens, porta bloqueada/liberada, inimigos e boss mais
+  reconheciveis;
+- mira mais tolerante e HUD com indicador de alvo.
+
+
+Modo demonstracao
+-----------------
+
+O modo demonstracao vem de scripts/doom.algpp. Ele aumenta vida,
+municao, arsenal, tolerancia de mira e reduz agressividade/dano dos
+inimigos. Foi feito para mostrar a campanha completa em poucos
+minutos.
+
+
+Empacotamento
+-------------
+
+A PP10.6 nao gera doom.exe. O build_exe.bat esta preparado para PP11
+e inclui scripts/ e docs/ como dados do PyInstaller.

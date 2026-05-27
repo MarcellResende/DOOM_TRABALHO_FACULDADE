@@ -74,17 +74,24 @@ def _set_celula(fase, x, y, ch):
 
 def _bloqueio_raycast(st, fase, x, y):
     """Retorna None se a posicao pode ser ocupada, ou o motivo."""
-    cell_x = _coord_celula(x)
-    cell_y = _coord_celula(y)
-    if not _dentro_do_mapa(fase, cell_x, cell_y):
-        return "limite"
-    ch = _celula(fase, cell_x, cell_y)
-    if ch == "#":
-        return "parede"
-    if st.inimigo_em(cell_x, cell_y) is not None:
-        return "inimigo"
-    if st.boss_em(cell_x, cell_y) is not None:
-        return "boss"
+    raio = 0.16
+    pontos = ((0.0, 0.0), (raio, 0.0), (-raio, 0.0),
+              (0.0, raio), (0.0, -raio))
+    motivo_entidade = None
+    for ox, oy in pontos:
+        cell_x = _coord_celula(x + ox)
+        cell_y = _coord_celula(y + oy)
+        if not _dentro_do_mapa(fase, cell_x, cell_y):
+            return "limite"
+        ch = _celula(fase, cell_x, cell_y)
+        if ch == "#":
+            return "parede"
+        if st.inimigo_em(cell_x, cell_y) is not None:
+            motivo_entidade = "inimigo"
+        if st.boss_em(cell_x, cell_y) is not None:
+            motivo_entidade = "boss"
+    if motivo_entidade:
+        return motivo_entidade
     return None
 
 
@@ -97,6 +104,15 @@ def _mensagem_bloqueio(st, motivo):
         st.mensagem = "Boss bloqueando o caminho"
     else:
         st.mensagem = "Parede muito perto"
+
+
+def _mensagem_saida_bloqueada(st):
+    motivo = st.motivo_saida_bloqueada()
+    if motivo == "chave":
+        return "PEGUE A CHAVE"
+    if motivo == "boss":
+        return "DERROTE O BOSS"
+    return "SAIDA BLOQUEADA"
 
 
 def _normalizar_delta_graus(delta):
@@ -160,6 +176,8 @@ def alvo_na_mira(st, alcance=None, tolerancia=None):
         tolerancia if tolerancia is not None
         else getattr(st, "tolerancia_mira", 5.0)
     )
+    if getattr(st, "modo_demonstracao", False) and tolerancia is None:
+        tolerancia_base = max(tolerancia_base, st.tolerancia_mira_demo)
     candidatos = []
     entidades = [(ini, False) for ini in fase.inimigos_instancia if ini.vivo]
     bi = fase.boss_instancia
@@ -173,9 +191,11 @@ def alvo_na_mira(st, alcance=None, tolerancia=None):
             continue
         ang = math.degrees(math.atan2(dy, dx))
         delta = _normalizar_delta_graus(ang - st.jogador.angulo)
-        bonus_tamanho = min(3.5, 2.0 / max(0.7, dist))
+        bonus_tamanho = min(6.0, 4.2 / max(0.7, dist))
         if eh_boss:
-            bonus_tamanho += 2.0
+            bonus_tamanho += 3.0
+        if getattr(st, "modo_demonstracao", False):
+            bonus_tamanho += 2.5
         limite = tolerancia_base + bonus_tamanho
         if abs(delta) > limite:
             continue
@@ -200,27 +220,27 @@ def _coletar_item(st, ch, x, y):
             st.jogador.vida_max, st.jogador.vida + ganho
         )
         _set_celula(fase, x, y, ".")
-        st.mensagem = "Kit coletado: vida +" + str(ganho)
+        st.mensagem = "KIT +" + str(ganho)
         _ativar_flash(st, "flash_item_frames", 10)
         return "kit"
     if ch == "A":
         arma = st.arma_atual()
         ganho = 0
         if arma is not None:
-            cap = arma.municao_max
+            cap = st.ammo_max_arma(arma.codigo)
             pacote = max(1, cap // 2)
             atual = st.jogador.ammo.get(arma.codigo, 0)
             novo = min(cap, atual + pacote)
             ganho = novo - atual
             st.jogador.ammo[arma.codigo] = novo
         _set_celula(fase, x, y, ".")
-        st.mensagem = "Municao coletada: +" + str(ganho)
+        st.mensagem = "MUNICAO +" + str(ganho)
         _ativar_flash(st, "flash_item_frames", 10)
         return "ammo"
     if ch == "C":
         st.jogador.tem_chave = True
         _set_celula(fase, x, y, ".")
-        st.mensagem = "Chave coletada"
+        st.mensagem = "CHAVE COLETADA"
         _ativar_flash(st, "flash_item_frames", 10)
         return "chave"
     if ch == "W":
@@ -233,16 +253,27 @@ def _coletar_item(st, ch, x, y):
 def _liberar_proxima_arma(st):
     """Libera a proxima arma da ordem padrao ainda nao desbloqueada
     e ja enche a municao dela."""
+    fase = st.fase_atual
+    configurada = getattr(fase, "arma_coletavel", "") if fase else ""
+    if configurada and configurada in st.armas:
+        arma = st.armas[configurada]
+        st.jogador.arsenal.add(configurada)
+        st.jogador.arma = configurada
+        st.jogador.ammo[configurada] = st.ammo_max_arma(configurada)
+        st.mensagem = "ARMA: " + arma.nome
+        _ativar_flash(st, "flash_item_frames", 12)
+        return
     ordem = ["pistola", "shotgun", "rifle", "cannon"]
     for codigo in ordem:
         if codigo in st.armas and codigo not in st.jogador.arsenal:
             st.jogador.arsenal.add(codigo)
             arma = st.armas[codigo]
-            st.jogador.ammo[codigo] = arma.municao_max
-            st.mensagem = "Arma coletada: " + arma.nome
+            st.jogador.ammo[codigo] = st.ammo_max_arma(codigo)
+            st.jogador.arma = codigo
+            st.mensagem = "ARMA: " + arma.nome
             _ativar_flash(st, "flash_item_frames", 12)
             return
-    st.mensagem = "Arsenal completo: municao extra"
+    st.mensagem = "ARSENAL COMPLETO"
     _ativar_flash(st, "flash_item_frames", 10)
 
 
@@ -272,6 +303,8 @@ def andar(st, tecla):
     if st.boss_em(nx, ny) is not None:
         st.mensagem = "Boss bloqueando o caminho"
         return True
+    old_x = st.jogador.x
+    old_y = st.jogador.y
     st.jogador.x = float(nx)
     st.jogador.y = float(ny)
     if ch == "X":
@@ -279,7 +312,9 @@ def andar(st, tecla):
             st.mensagem = "Saida liberada: fase concluida"
             fase.concluida = True
         else:
-            st.mensagem = "Saida bloqueada: derrote o boss"
+            st.jogador.x = old_x
+            st.jogador.y = old_y
+            st.mensagem = _mensagem_saida_bloqueada(st)
             _ativar_flash(st, "flash_aviso_frames", 10)
         return True
     coletou = _coletar_item(st, ch, nx, ny)
@@ -301,7 +336,7 @@ def andar_raycast(st, tecla):
         sentido = -1.0
     else:
         return False
-    passo = max(0.1, st.passo_movimento)
+    passo = min(0.34, max(0.18, st.passo_movimento))
     dxu, dyu = _delta_do_angulo(st.jogador.angulo)
     nx = st.jogador.x + dxu * passo * sentido
     ny = st.jogador.y + dyu * passo * sentido
@@ -321,46 +356,50 @@ def andar_raycast(st, tecla):
     ch = _celula(fase, cell_x, cell_y)
     cell_x_ant = st.jogador.cell_x()
     cell_y_ant = st.jogador.cell_y()
+    old_x = st.jogador.x
+    old_y = st.jogador.y
     st.jogador.x = nx
     st.jogador.y = ny
     if (cell_x, cell_y) == (cell_x_ant, cell_y_ant):
         if sentido > 0:
-            st.mensagem = "Avancando"
+            st.mensagem = "AVANCANDO"
         else:
-            st.mensagem = "Recuando"
+            st.mensagem = "RECUANDO"
         return True
     if ch == "X":
         if st.saida_liberada():
             st.mensagem = "Saida liberada: fase concluida"
             fase.concluida = True
         else:
-            st.mensagem = "Saida bloqueada: derrote o boss"
+            st.jogador.x = old_x
+            st.jogador.y = old_y
+            st.mensagem = _mensagem_saida_bloqueada(st)
             _ativar_flash(st, "flash_aviso_frames", 10)
         return True
     coletou = _coletar_item(st, ch, cell_x, cell_y)
     if coletou is None:
         if sentido > 0:
-            st.mensagem = "Avancou"
+            st.mensagem = "AVANCOU"
         else:
-            st.mensagem = "Recuou"
+            st.mensagem = "RECUOU"
     return True
 
 
 def virar_esq(st):
     """Gira o angulo do jogador para a esquerda (modo raycast)."""
-    passo = max(3.0, st.passo_rotacao or st.sensibilidade_padrao)
+    passo = min(8.0, max(4.0, st.passo_rotacao or st.sensibilidade_padrao))
     novo = (st.jogador.angulo - passo) % 360.0
     st.jogador.aplicar_angulo(novo)
-    st.mensagem = "Mira " + st.jogador.direcao
+    st.mensagem = "MIRA " + st.jogador.direcao.upper()
     return True
 
 
 def virar_dir(st):
     """Gira o angulo do jogador para a direita (modo raycast)."""
-    passo = max(3.0, st.passo_rotacao or st.sensibilidade_padrao)
+    passo = min(8.0, max(4.0, st.passo_rotacao or st.sensibilidade_padrao))
     novo = (st.jogador.angulo + passo) % 360.0
     st.jogador.aplicar_angulo(novo)
-    st.mensagem = "Mira " + st.jogador.direcao
+    st.mensagem = "MIRA " + st.jogador.direcao.upper()
     return True
 
 
@@ -371,19 +410,19 @@ def _aplicar_dano_tiro_alvo(st, arma, alvo, eh_boss):
     if alvo.vida <= 0:
         alvo.vivo = False
         if eh_boss:
-            st.mensagem = alvo.nome + " derrotado"
+            st.mensagem = "BOSS DERROTADO"
             _ativar_flash(st, "flash_hit_frames", 14)
             tipo_b = st.bosses.get(alvo.codigo)
             if tipo_b is not None and tipo_b.bloqueia_saida:
                 st.vitoria = True
         else:
-            st.mensagem = "Inimigo derrotado: " + alvo.codigo.upper()
+            st.mensagem = "INIMIGO DERROTADO"
             _ativar_flash(st, "flash_hit_frames", 10)
     else:
         if eh_boss:
-            st.mensagem = "Boss atingido: -" + str(arma.dano)
+            st.mensagem = "BOSS ATINGIDO"
         else:
-            st.mensagem = "Inimigo atingido: -" + str(arma.dano)
+            st.mensagem = "INIMIGO ATINGIDO"
 
 
 def _atirar_cardinal(st, arma):
@@ -393,14 +432,14 @@ def _atirar_cardinal(st, arma):
     px = st.jogador.cell_x()
     py = st.jogador.cell_y()
     alcance = max(1, arma.alcance)
-    st.mensagem = "Disparo: sem alvo"
+    st.mensagem = "TIROU E ERROU"
     for passo_idx in range(1, alcance + 1):
         tx = px + dx * passo_idx
         ty = py + dy * passo_idx
         if not _dentro_do_mapa(fase, tx, ty):
             return
         if _celula(fase, tx, ty) == "#":
-            st.mensagem = "Disparo bloqueado pela parede"
+            st.mensagem = "PAREDE"
             return
         boss = st.boss_em(tx, ty)
         if boss is not None:
@@ -421,9 +460,10 @@ def _atirar_raycast(st, arma):
         _aplicar_dano_tiro_alvo(st, arma, entidade, eh_boss=eh_boss)
         return
     if _parede_na_linha_tiro(st, alcance):
-        st.mensagem = "Disparo bloqueado pela parede"
+        st.mensagem = "PAREDE"
     else:
-        st.mensagem = "Disparo errou"
+        st.mensagem = "TIROU E ERROU"
+        _ativar_flash(st, "flash_miss_frames", 8)
 
 
 def atirar(st):
@@ -434,11 +474,11 @@ def atirar(st):
         return False
     arma = st.arma_atual()
     if arma is None:
-        st.mensagem = "Sem arma equipada"
+        st.mensagem = "SEM ARMA"
         return True
     ammo = st.jogador.ammo.get(arma.codigo, 0)
     if ammo <= 0:
-        st.mensagem = "Sem municao: recarregue com R"
+        st.mensagem = "SEM MUNICAO"
         _ativar_flash(st, "flash_aviso_frames", 10)
         return True
     st.jogador.ammo[arma.codigo] = ammo - 1
@@ -454,14 +494,15 @@ def recarregar(st):
     """Recarrega a arma atual ate o maximo."""
     arma = st.arma_atual()
     if arma is None:
-        st.mensagem = "Sem arma equipada"
+        st.mensagem = "SEM ARMA"
         return True
     atual = st.jogador.ammo.get(arma.codigo, 0)
-    if atual >= arma.municao_max:
-        st.mensagem = "Municao cheia"
+    cap = st.ammo_max_arma(arma.codigo)
+    if atual >= cap:
+        st.mensagem = "MUNICAO CHEIA"
         return True
-    st.jogador.ammo[arma.codigo] = arma.municao_max
-    st.mensagem = "Arma recarregada"
+    st.jogador.ammo[arma.codigo] = cap
+    st.mensagem = "RECARREGANDO"
     _ativar_flash(st, "flash_recarga_frames", 10)
     return True
 

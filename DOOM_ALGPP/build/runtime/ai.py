@@ -21,6 +21,8 @@ Nada eh hardcoded aqui: os valores vem do GameState (que por sua
 vez vem dos arquivos .algpp).
 """
 
+import math
+
 
 def _dentro_do_mapa(fase, x, y):
     if fase is None or not fase.mapa:
@@ -199,6 +201,9 @@ def _aplicar_dano_total(st, dano, fonte):
     """Aplica dano respeitando o cap por tick. Atualiza derrota."""
     if dano <= 0:
         return
+    if getattr(st, "modo_demonstracao", False):
+        mult = max(0.1, st.dano_recebido_demo)
+        dano = max(1, int(math.ceil(dano * mult)))
     cap = max(1, st.dano_max_por_tick)
     if dano > cap:
         dano = cap
@@ -236,6 +241,11 @@ def atualizar(st, tick):
         if tipo is None:
             continue
         cadencia = max(1, tipo.cadencia)
+        if getattr(st, "modo_demonstracao", False):
+            cadencia = max(
+                cadencia + 1,
+                int(round(cadencia / max(0.1, st.agressividade_demo))),
+            )
         if tick % cadencia != 0:
             continue
         dano_corpo_previo = _atacar_jogador_corpo(st, ini)
@@ -251,6 +261,11 @@ def atualizar(st, tick):
         tipo_b = st.bosses.get(bi.codigo)
         if tipo_b is not None:
             cad_b = max(1, tipo_b.cadencia)
+            if getattr(st, "modo_demonstracao", False):
+                cad_b = max(
+                    cad_b + 1,
+                    int(round(cad_b / max(0.1, st.agressividade_demo))),
+                )
             if tick % cad_b == 0:
                 dano_boss_previo = _ataque_boss(st, fase)
                 _mover_boss(st, fase)

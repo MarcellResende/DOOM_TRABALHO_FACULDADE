@@ -59,6 +59,7 @@ class Jogador:
         self.arma = "pistola"
         self.arsenal = set()
         self.ammo = {}
+        self.ammo_max = {}
         self.tem_chave = False
         self.vivo = True
         self.dano_recente = 0
@@ -92,6 +93,8 @@ class Fase:
         self.jogador_y = 1
         self.jogador_dir = "leste"
         self.objetivo = ""
+        self.chave_obrigatoria = False
+        self.arma_coletavel = ""
         self.boss = None
         self.boss_x = 0
         self.boss_y = 0
@@ -205,6 +208,16 @@ class GameState:
         self.vitoria = False
         self.vitoria_final = False
         self.dano_max_por_tick = 24
+        self.modo_demo_disponivel = False
+        self.modo_demonstracao = False
+        self.vida_demo = 200
+        self.dano_recebido_demo = 0.6
+        self.tolerancia_mira_demo = 8.0
+        self.agressividade_demo = 0.5
+        self.passo_rotacao_demo = 6.0
+        self.passo_movimento_demo = 0.3
+        self.municao_multiplicador_demo = 2.0
+        self.arsenal_demo = []
         self.transicao_inicio = None
         self.transicao_duracao = 1.5
         self.modo_renderizacao = "mapa"
@@ -222,6 +235,7 @@ class GameState:
         self.flash_item_frames = 0
         self.flash_aviso_frames = 0
         self.flash_recarga_frames = 0
+        self.flash_miss_frames = 0
 
     def buscar_fase(self, nome):
         for f in self.fases:
@@ -247,7 +261,7 @@ class GameState:
         arma = self.armas.get(codigo)
         if arma is None:
             return 0
-        return arma.municao_max
+        return self.jogador.ammo_max.get(codigo, arma.municao_max)
 
     def inimigo_em(self, x, y):
         """Retorna a instancia de inimigo viva em (x,y), se houver."""
@@ -277,17 +291,22 @@ class GameState:
         return sum(1 for i in fase.inimigos_instancia if i.vivo)
 
     def saida_liberada(self):
-        """Saida fica liberada se nao houver boss bloqueando ou se ele
-        ja estiver morto. Chaves nao bloqueiam por enquanto."""
+        """Saida fica liberada se nao houver chave ou boss pendente."""
+        return self.motivo_saida_bloqueada() == ""
+
+    def motivo_saida_bloqueada(self):
+        """Retorna chave, boss, fase ou string vazia."""
         fase = self.fase_atual
         if fase is None:
-            return False
+            return "fase"
+        if fase.chave_obrigatoria and not self.jogador.tem_chave:
+            return "chave"
         bi = fase.boss_instancia
         if bi is not None and bi.vivo:
             tipo = self.bosses.get(bi.codigo)
             if tipo is not None and tipo.bloqueia_saida:
-                return False
-        return True
+                return "boss"
+        return ""
 
     def indice_da_fase(self, fase):
         """Retorna o indice de uma fase em self.fases ou -1."""

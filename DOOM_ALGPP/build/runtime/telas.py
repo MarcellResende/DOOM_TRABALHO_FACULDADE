@@ -58,7 +58,7 @@ def _esperar_uma_de(opcoes, timeout_total=None):
 
 
 def menu(st):
-    """Mostra o menu inicial. Retorna 'jogar', 'creditos' ou 'sair'."""
+    """Mostra o menu inicial. Retorna jogar, demo, creditos ou sair."""
     largura = st.largura_tela or _CENTRO
     cor_hud = st.cor_de("hud")
     cor_jog = st.cor_de("jogador")
@@ -71,8 +71,9 @@ def menu(st):
     linhas.append("")
     linhas.append("")
     linhas.append(_escrever_centro("1 - Jogar", cor_dest, largura))
-    linhas.append(_escrever_centro("2 - Creditos", cor_dest, largura))
-    linhas.append(_escrever_centro("3 - Sair", cor_dest, largura))
+    linhas.append(_escrever_centro("2 - Modo demonstracao", cor_dest, largura))
+    linhas.append(_escrever_centro("3 - Creditos", cor_dest, largura))
+    linhas.append(_escrever_centro("4 - Sair", cor_dest, largura))
     linhas.append("")
     linhas.append("")
     linhas.append(_escrever_centro(
@@ -81,10 +82,12 @@ def menu(st):
     ))
     terminal.escrever("\n".join(linhas) + "\n")
     terminal.descarregar()
-    t = _esperar_uma_de({"1", "2", "3", "q"})
+    t = _esperar_uma_de({"1", "2", "3", "4", "q"})
     if t == "1":
         return "jogar"
     if t == "2":
+        return "demo"
+    if t == "3":
         return "creditos"
     return "sair"
 

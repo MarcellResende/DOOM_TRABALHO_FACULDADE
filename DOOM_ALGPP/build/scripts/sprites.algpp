@@ -1,40 +1,42 @@
 sprite boss_overlord
     cor magenta_brilho
     linhas inicio
-          __/^^^^^\__
-        _/  O   O  \_
-       /|  /#####\  |\
-      | | |  ###  | | |
-      | |  \===== / | |
-       \|___|_|_|___|/
-          _/  |  \_
-        _/____|____\_
-       /__/       \__\
+          ___/^^^^^^^^^\___
+       __/  O   ___   O  \__
+      /##\_____/###\_____/##\
+     |####|  OVERLORD  |####|
+     |####|  /#####\   |####|
+      \##/___\#####/___\##/
+        /___/|=====|\___\
+       /_____|_|||_|_____\
+          __/  |||  \__
+        _/____/   \____\_
     fimlinhas
 fimsprite
 
 sprite inimigo_grunt
     cor vermelho_brilho
     linhas inicio
-         .-===-.
-        /  G G  \
-        |  ___  |
-        | /###\ |
-          / | \
-         /_/ \_\
+        .-====-.
+       /  G  G  \
+      |   .--.   |
+      |  /####\  |
+       \  \__/  /
+        _/|##|\_
+       /__|  |__\
     fimlinhas
 fimsprite
 
 sprite inimigo_brute
     cor vermelho_brilho
     linhas inicio
-        .-#####-.
-       / B  _  B \
-      |   /###\   |
-      |  |#####|  |
-       \__\___/__/
-        _/|___|\_
-       /__|   |__\
+       .-########-.
+      /  B  __  B  \
+     |_____/##\_____|
+     |  ###/##\###  |
+      \___\____/___/
+        _/|####|\_
+       /__|____|__\
     fimlinhas
 fimsprite
 
@@ -43,7 +45,7 @@ sprite inimigo_stalker
     linhas inicio
           /\S/\
          /_!!_\
-        /| \/ |\
+        /| >< |\
           \__/
          _/||\_
         /_/  \_\
@@ -54,23 +56,23 @@ sprite inimigo_spitter
     cor amarelo_brilho
     linhas inicio
           __P__
-        _( o o )_
-       /  \___/  \
-       |  <=== > |
-        \__=:=__/
-           / \
-          /___\
+       __/ o o \__
+      /   \___/   \
+      |  <=====>  |
+       \___=:=___/
+          / | \
+         /__|__\
     fimlinhas
 fimsprite
 
 sprite inimigo_sentinel
     cor ciano_brilho
     linhas inicio
-         [\ N /]
-         |#\ /#|
-         |# | #|
-        /|# | #|\
-       /_|__|__|_\
+        [\  N  /]
+        |#\___/#|
+        |#|___|#|
+       /|#|===|#|\
+      /_|#|___|#|_\
           / | \
          /_/ \_\
     fimlinhas
@@ -79,63 +81,270 @@ fimsprite
 sprite arma_pistola
     cor ciano_brilho
     linhas inicio
-              __
-             /[]\
+             .----.
+            / [__] \
+            |  __  |
+            | |__| |
+              |  |
+           ___|  |___
+          /___    ___\
+              |__|
+    fimlinhas
+fimsprite
+
+sprite arma_pistola_normal
+    cor ciano_brilho
+    linhas inicio
+             .----.
+            / [__] \
+            |  __  |
+            | |__| |
+              |  |
+           ___|  |___
+          /___    ___\
+              |__|
+    fimlinhas
+fimsprite
+
+sprite arma_pistola_tiro
+    cor amarelo_brilho
+    linhas inicio
+              \ | /
+             -- * --
+             .-[_]-.
+            /  __  \
+            | |__| |
+              |  |
+           ___|  |___
+          /___    ___\
+              |__|
+    fimlinhas
+fimsprite
+
+sprite arma_pistola_reload
+    cor ciano_brilho
+    linhas inicio
+            .----.
+           / [__] \
+           |  __  |
+            \|__|/
+             |  |
+          ___|  |___
+         /__ RELOAD _\
              |__|
-              ||
-           ___||___
-          /___  ___\
-             /__\
+    fimlinhas
+fimsprite
+
+sprite arma_pistola_sem
+    cor vermelho_brilho
+    linhas inicio
+             .-XX-.
+            / [__] \
+            |  __  |
+            | |__| |
+              |  |
+           ___|  |___
+          /___ SEM ___\
+              |__|
     fimlinhas
 fimsprite
 
 sprite arma_shotgun
     cor amarelo_brilho
     linhas inicio
-           __      __
-          /[]\====/[]\
-          |__|====|__|
+          .==.      .==.
+         / []\____/[] \
+         |____====____|
             \======/
-          ___||||||___
-         /___/____\___\
-            /_/  \_\
+         ____||||||____
+        /____/||||\____\
+             /_/\_\
+    fimlinhas
+fimsprite
+
+sprite arma_shotgun_normal
+    cor amarelo_brilho
+    linhas inicio
+          .==.      .==.
+         / []\____/[] \
+         |____====____|
+            \======/
+         ____||||||____
+        /____/||||\____\
+             /_/\_\
+    fimlinhas
+fimsprite
+
+sprite arma_shotgun_tiro
+    cor amarelo_brilho
+    linhas inicio
+           \ **  ** /
+          .==*    *==.
+         / []\____/[] \
+         |____====____|
+            \======/
+         ____||||||____
+        /____/||||\____\
+             /_/\_\
+    fimlinhas
+fimsprite
+
+sprite arma_shotgun_reload
+    cor amarelo_brilho
+    linhas inicio
+          .==.      .==.
+         / []\____/[] \
+         |____====____|
+            \==[]==/
+         ____||||||____
+        /___ RELOAD ___\
+             /_/\_\
+    fimlinhas
+fimsprite
+
+sprite arma_shotgun_sem
+    cor vermelho_brilho
+    linhas inicio
+          .XX.      .XX.
+         / []\____/[] \
+         |____====____|
+            \======/
+         ____||||||____
+        /____ SEM _____\
+             /_/\_\
     fimlinhas
 fimsprite
 
 sprite arma_rifle
     cor verde_brilho
     linhas inicio
-                /\
-           ____/[]\____
-       ___/============\___
-      /___   RIFLE    ___/
-          \___||||___/
-            __||||__
-           /__/  \__\
+             ____/\____
+        ____/[][][][][]\____
+       /___  RIFLE CORE  ___\
+           \____||||____/
+             ___||||___
+            /___/  \___\
+    fimlinhas
+fimsprite
+
+sprite arma_rifle_normal
+    cor verde_brilho
+    linhas inicio
+             ____/\____
+        ____/[][][][][]\____
+       /___  RIFLE CORE  ___\
+           \____||||____/
+             ___||||___
+            /___/  \___\
+    fimlinhas
+fimsprite
+
+sprite arma_rifle_tiro
+    cor amarelo_brilho
+    linhas inicio
+              \ *** /
+             __\_*_/__
+        ____/[][][][][]\____
+       /___  RIFLE CORE  ___\
+           \____||||____/
+             ___||||___
+            /___/  \___\
+    fimlinhas
+fimsprite
+
+sprite arma_rifle_reload
+    cor verde_brilho
+    linhas inicio
+             ____/\____
+        ____/[][][][][]\____
+       /___   RELOAD    ___\
+           \____||||____/
+             ___||||___
+            /___/  \___\
+    fimlinhas
+fimsprite
+
+sprite arma_rifle_sem
+    cor vermelho_brilho
+    linhas inicio
+             ___XXXX___
+        ____/[][][][][]\____
+       /___     SEM     ___\
+           \____||||____/
+             ___||||___
+            /___/  \___\
     fimlinhas
 fimsprite
 
 sprite arma_cannon
     cor magenta_brilho
     linhas inicio
-              .-=====-.
-           __/  ( O )  \__
-          /__  CANNON   __\
-             \__=====__/
-          _____[|||]_____
-         /_____/___\_____\
-            __/   \__
+            .==[ O O ]==.
+        ___/   CANNON    \___
+       /___===[#####]===___\
+            ___/||||\___
+          _/____||||____\_
+             __/    \__
+    fimlinhas
+fimsprite
+
+sprite arma_cannon_normal
+    cor magenta_brilho
+    linhas inicio
+            .==[ O O ]==.
+        ___/   CANNON    \___
+       /___===[#####]===___\
+            ___/||||\___
+          _/____||||____\_
+             __/    \__
+    fimlinhas
+fimsprite
+
+sprite arma_cannon_tiro
+    cor amarelo_brilho
+    linhas inicio
+             \  ***  /
+            .==[*O*]==.
+        ___/   CANNON    \___
+       /___===[#####]===___\
+            ___/||||\___
+          _/____||||____\_
+             __/    \__
+    fimlinhas
+fimsprite
+
+sprite arma_cannon_reload
+    cor magenta_brilho
+    linhas inicio
+            .==[ O O ]==.
+        ___/   RELOAD    \___
+       /___===[#####]===___\
+            ___/||||\___
+          _/____||||____\_
+             __/    \__
+    fimlinhas
+fimsprite
+
+sprite arma_cannon_sem
+    cor vermelho_brilho
+    linhas inicio
+            .==[ X X ]==.
+        ___/     SEM     \___
+       /___===[#####]===___\
+            ___/||||\___
+          _/____||||____\_
+             __/    \__
     fimlinhas
 fimsprite
 
 sprite item_kit
     cor verde_brilho
     linhas inicio
-          .-----.
-         /  + +  \
-        |  KIT   |
-        |   +    |
-         \_____/
+        .-------.
+       /   +   /|
+      |  KIT  | |
+      | +   + | /
+      '-------'
     fimlinhas
 fimsprite
 
@@ -144,7 +353,7 @@ sprite item_ammo
     linhas inicio
          /| /| /|
         /_|/_|/_|
-        |A|M|O| |
+        |A|M|M|O|
         |_|_|_|_|
           || ||
     fimlinhas
@@ -153,35 +362,58 @@ fimsprite
 sprite item_chave
     cor amarelo_brilho
     linhas inicio
-           __
-          /  \__
-          \__/  \___
-             |__|__|
-                |_
-                |_|
+          __
+       __/  \__
+      /  \__/  \___
+      \__/  |__|__|
+            |_
+            |_|
     fimlinhas
 fimsprite
 
 sprite item_arma
     cor ciano_brilho
     linhas inicio
-           _________
-        __/___[]____\__
-       /__  WEAPON  __/
-          \__||||__/
-             ||||
-            /____\
+          ___/\___
+      ___/__[__]__\___
+     /___  WEAPON   ___\
+         \___||||___/
+            _||||_
     fimlinhas
 fimsprite
 
 sprite saida
     cor ciano_brilho
     linhas inicio
-        .-----------.
-        | EXIT  >>  |
-        |  [====]   |
-        |  |    |   |
-        |  |____|   |
-        '-----------'
+       .-------------.
+       |  EXIT  >>>  |
+       |  [======]   |
+       |  |      |   |
+       |  |______|   |
+       '-------------'
+    fimlinhas
+fimsprite
+
+sprite porta_bloqueada
+    cor vermelho_brilho
+    linhas inicio
+       .-------------.
+       |  LOCKED  X  |
+       |  [XXXXXX]   |
+       |  | XXXX |   |
+       |  |______|   |
+       '-------------'
+    fimlinhas
+fimsprite
+
+sprite porta_liberada
+    cor ciano_brilho
+    linhas inicio
+       .-------------.
+       |  EXIT  >>>  |
+       |  [OPEN  ]   |
+       |  |      |   |
+       |  |______|   |
+       '-------------'
     fimlinhas
 fimsprite

@@ -1,10 +1,10 @@
 boss overlord
     nome "OVERLORD ASCII"
     letra O
-    vida 14
-    vida_max 14
-    dano 10
-    cadencia 6
+    vida 12
+    vida_max 12
+    dano 7
+    cadencia 8
     alcance 2
     cor magenta
     bloqueia_saida sim

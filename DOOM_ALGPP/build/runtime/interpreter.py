@@ -30,7 +30,7 @@ def _para_float(valor, padrao=0.0):
         return padrao
 
 
-def montar_estado(declaracoes):
+def montar_estado(declaracoes, modo_demo=False):
     """Recebe a lista de Declaracoes do parser e devolve um GameState."""
     st = GameState()
     for decl in declaracoes:
@@ -41,6 +41,8 @@ def montar_estado(declaracoes):
         fase = st.buscar_fase(st.fase_inicial_nome)
         if fase is not None:
             _ativar_fase(st, fase)
+    if modo_demo:
+        aplicar_modo_demonstracao(st)
     return st
 
 
@@ -97,6 +99,41 @@ def _aplicar_decl(st, decl):
             st.tolerancia_mira = _para_float(
                 c["tolerancia_mira"], st.tolerancia_mira
             )
+        if "modo_demo" in c:
+            st.modo_demo_disponivel = (c["modo_demo"] == "sim")
+        if "vida_demo" in c:
+            st.vida_demo = _para_inteiro(c["vida_demo"], st.vida_demo)
+        if "dano_recebido_demo" in c:
+            st.dano_recebido_demo = _para_float(
+                c["dano_recebido_demo"], st.dano_recebido_demo
+            )
+        if "tolerancia_mira_demo" in c:
+            st.tolerancia_mira_demo = _para_float(
+                c["tolerancia_mira_demo"], st.tolerancia_mira_demo
+            )
+        if "agressividade_demo" in c:
+            st.agressividade_demo = _para_float(
+                c["agressividade_demo"], st.agressividade_demo
+            )
+        if "passo_rotacao_demo" in c:
+            st.passo_rotacao_demo = _para_float(
+                c["passo_rotacao_demo"], st.passo_rotacao_demo
+            )
+        if "passo_movimento_demo" in c:
+            st.passo_movimento_demo = _para_float(
+                c["passo_movimento_demo"], st.passo_movimento_demo
+            )
+        if "municao_multiplicador_demo" in c:
+            st.municao_multiplicador_demo = _para_float(
+                c["municao_multiplicador_demo"],
+                st.municao_multiplicador_demo,
+            )
+        if "arsenal_demo" in c:
+            valor = c["arsenal_demo"]
+            if isinstance(valor, list):
+                st.arsenal_demo = valor
+            elif isinstance(valor, str):
+                st.arsenal_demo = [valor]
         return
     if tipo_decl == "cores":
         for papel, cor in decl.campos.items():
@@ -135,6 +172,10 @@ def _aplicar_decl(st, decl):
                 fase.jogador_dir = c["jogador"][2]
         if "objetivo" in c:
             fase.objetivo = c["objetivo"]
+        if "chave_obrigatoria" in c:
+            fase.chave_obrigatoria = (c["chave_obrigatoria"] == "sim")
+        if "arma_coletavel" in c:
+            fase.arma_coletavel = c["arma_coletavel"]
         if "boss" in c:
             valor = c["boss"]
             if isinstance(valor, list) and len(valor) >= 1:
@@ -217,10 +258,34 @@ def _preparar_arsenal_inicial(st):
     if st.jogador.arma and st.jogador.arma in st.armas:
         st.jogador.arsenal.add(st.jogador.arma)
         for codigo, arma in st.armas.items():
+            st.jogador.ammo_max[codigo] = arma.municao_max
             if codigo == st.jogador.arma:
                 st.jogador.ammo[codigo] = arma.municao_max
             else:
                 st.jogador.ammo.setdefault(codigo, 0)
+
+
+def aplicar_modo_demonstracao(st):
+    """Aplica os bonus do modo demonstracao lidos do .algpp."""
+    st.modo_demonstracao = True
+    st.jogador.vida_max = max(st.jogador.vida_max, st.vida_demo)
+    st.jogador.vida = st.jogador.vida_max
+    st.passo_rotacao = st.passo_rotacao_demo
+    st.passo_movimento = st.passo_movimento_demo
+    st.tolerancia_mira = st.tolerancia_mira_demo
+    arsenal = st.arsenal_demo or ["pistola", "shotgun", "rifle", "cannon"]
+    for codigo in arsenal:
+        if codigo not in st.armas:
+            continue
+        st.jogador.arsenal.add(codigo)
+        arma = st.armas[codigo]
+        ammo = int(max(arma.municao_max,
+                       arma.municao_max * st.municao_multiplicador_demo))
+        st.jogador.ammo_max[codigo] = ammo
+        st.jogador.ammo[codigo] = ammo
+    if st.jogador.arma not in st.jogador.arsenal and arsenal:
+        st.jogador.arma = arsenal[0]
+    st.mensagem = "Modo demonstracao ativo"
 
 
 def _normalizar_linhas_sprite(linhas_brutas):
@@ -259,8 +324,8 @@ def _normalizar_mapa(linhas_brutas, largura, altura):
 
 def _ativar_fase(st, fase):
     """Carrega a fase como ativa, instancia inimigos/boss a partir do
-    mapa e posiciona o jogador. Mantem vida/arsenal/municao/chave do
-    jogador entre fases, mas zera mapa/inimigos/boss/flags da fase."""
+    mapa e posiciona o jogador. Mantem vida/arsenal/municao entre
+    fases, mas a chave eh local da fase e reinicia ao entrar."""
     st.fase_atual = fase
     st.fase_index = st.indice_da_fase(fase)
     fase.inimigos_instancia = []
@@ -271,6 +336,7 @@ def _ativar_fase(st, fase):
     st.jogador.x = float(fase.jogador_x)
     st.jogador.y = float(fase.jogador_y)
     st.jogador.aplicar_direcao(fase.jogador_dir)
+    st.jogador.tem_chave = False
     st.status = fase.objetivo or "Explore a fase"
     st.mensagem = "Fase: " + fase.nome
     st.vitoria = False
@@ -286,6 +352,8 @@ def avancar_fase(st):
         st.mensagem = "Voce venceu a campanha"
         return False
     _ativar_fase(st, prox)
+    if st.modo_demonstracao:
+        aplicar_modo_demonstracao(st)
     return True
 
 

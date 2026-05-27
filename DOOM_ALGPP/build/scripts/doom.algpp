@@ -2,25 +2,35 @@ algoritmo "DoomALG++"
 
 configuracao
     titulo "DoomALG++"
-    largura 80
-    altura 24
+    largura 160
+    altura 45
     fps 40
     input tempo_real
     renderizacao raycast
-    fov 62
-    raios 80
-    distancia_visao 15
+    fov 68
+    raios 160
+    distancia_visao 20
     mostrar_minimapa sim
-    sensibilidade_padrao 7.5
-    passo_rotacao 7.5
-    passo_movimento 0.28
-    tolerancia_mira 5.5
-    dano_max_por_tick 12
+    sensibilidade_padrao 5.5
+    passo_rotacao 5.5
+    passo_movimento 0.31
+    tolerancia_mira 9
+    dano_max_por_tick 8
+    modo_demo sim
+    vida_demo 260
+    dano_recebido_demo 0.38
+    tolerancia_mira_demo 15
+    agressividade_demo 0.30
+    passo_rotacao_demo 5.0
+    passo_movimento_demo 0.32
+    municao_multiplicador_demo 3
+    arsenal_demo pistola shotgun rifle cannon
 fimconfiguracao
 
 cores
     parede cinza
     parede_perto branco_brilho
+    parede_media cinza
     parede_longe cinza_escuro
     chao cinza_escuro
     teto azul_escuro
@@ -30,16 +40,19 @@ cores
     item amarelo_brilho
     kit verde_brilho
     saida ciano_brilho
-    hud branco_brilho
+    saida_bloqueada vermelho_brilho
+    hud branco
     chave amarelo_brilho
     arma ciano_brilho
     mira ciano_brilho
+    alvo verde_brilho
+    erro amarelo_brilho
     dano vermelho_brilho
 fimcores
 
 jogador
-    vida 140
-    vida_max 140
+    vida 150
+    vida_max 150
     posicao 3 2
     direcao leste
     arma_inicial pistola

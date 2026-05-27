@@ -156,10 +156,10 @@ def _loop_jogo(st):
         time.sleep(INTERVALO_INPUT)
 
 
-def _executar_uma_partida(decls):
+def _executar_uma_partida(decls, modo_demo=False):
     """Carrega um GameState novo a partir dos decls e roda uma
     partida ate o fim. Retorna o GameState final."""
-    st = montar_estado(decls)
+    st = montar_estado(decls, modo_demo=modo_demo)
     _loop_jogo(st)
     return st
 
@@ -191,9 +191,11 @@ def executar(caminho_script=None):
             if opcao == "creditos":
                 telas.creditos(estado_inicial)
                 continue
-            if opcao == "jogar":
+            if opcao in ("jogar", "demo"):
                 terminal.limpar_tela()
-                st = _executar_uma_partida(decls)
+                st = _executar_uma_partida(
+                    decls, modo_demo=(opcao == "demo")
+                )
                 if st.derrota:
                     telas.tela_derrota(st)
                 elif st.vitoria_final:
